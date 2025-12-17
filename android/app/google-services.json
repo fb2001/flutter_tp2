@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "301890059746",
+    "project_id": "quizz-tp3-flutter",
+    "storage_bucket": "quizz-tp3-flutter.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:301890059746:android:721b2ab9c4d299a711cdbb",
+        "android_client_info": {
+          "package_name": "com.example.tp2_flutter"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtwZldoRF0o5f7QyXerFw4tUa0ZqKVY4k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
