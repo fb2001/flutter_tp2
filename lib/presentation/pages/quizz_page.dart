@@ -1,31 +1,53 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../data/models/question.dart';
 import '../../data/services/quiz_service.dart';
+import '../../data/services/storage_service.dart';
 import '../widgets/question_card.dart';
 import '../themes/app_theme.dart';
+import 'add_question_page.dart';
+import 'user_profile_page.dart';
+import 'user_profile_page.dart';
+import 'upload_sounds_page.dart';
 
 class QuizzPage extends StatefulWidget {
   final String title;
-  const QuizzPage({super.key, required this.title});
-
+  final String? themeId;
+const QuizzPage({
+    super.key, 
+    required this.title,
+    this.themeId,
+  });
   @override
   State<QuizzPage> createState() => _QuizzPageState();
 }
 
 class _QuizzPageState extends State<QuizzPage> {
   final QuizService _quizService = QuizService();
+  final StorageService _storageService = StorageService();
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  
   List<Question> _questions = [];
   int _currentIndex = 0;
   int _score = 0;
   bool _isLoading = true;
   bool _isFinished = false;
+  String? _victorySoundUrl;
+  String? _defeatSoundUrl;
 
   @override
   void initState() {
     super.initState();
     print('🎮 QuizzPage initialisée');
     _loadQuestions();
+    _loadSounds();
+  }
+
+  @override
+  void dispose() {
+    _audioPlayer.dispose();
+    super.dispose();
   }
 
   Future<void> _loadQuestions() async {
@@ -37,8 +59,9 @@ class _QuizzPageState extends State<QuizzPage> {
       await _quizService.initializeDefaultQuestions();
       
       // Charger les questions
-      final questions = await _quizService.getQuestions();
-      
+  final questions = widget.themeId != null 
+      ? await _quizService.getQuestionsByTheme(widget.themeId!)
+      : await _quizService.getQuestions();      
       if (mounted) {
         setState(() {
           _questions = questions;
@@ -54,10 +77,39 @@ class _QuizzPageState extends State<QuizzPage> {
     }
   }
 
+  Future<void> _loadSounds() async {
+    print('🔊 Chargement des sons...');
+    _victorySoundUrl = await _storageService.getVictorySoundUrl();
+    _defeatSoundUrl = await _storageService.getDefeatSoundUrl();
+    
+    if (_victorySoundUrl != null) {
+      print('✅ Son victoire chargé');
+    }
+    if (_defeatSoundUrl != null) {
+      print('✅ Son défaite chargé');
+    }
+  }
+
+  Future<void> _playSound(bool isVictory) async {
+    try {
+      final url = isVictory ? _victorySoundUrl : _defeatSoundUrl;
+      if (url != null) {
+        await _audioPlayer.play(UrlSource(url));
+        print('🔊 Son joué: ${isVictory ? "victoire" : "défaite"}');
+      } else {
+        print('⚠️ URL du son non disponible');
+      }
+    } catch (e) {
+      print('❌ Erreur lecture son: $e');
+    }
+  }
+
   void _answer(bool choice) {
     if (_isFinished || _questions.isEmpty) return;
 
-    if (_questions[_currentIndex].answer == choice) {
+    final isCorrect = _questions[_currentIndex].answer == choice;
+    
+    if (isCorrect) {
       setState(() => _score++);
       print('✅ Bonne réponse! Score: $_score');
     } else {
@@ -69,6 +121,10 @@ class _QuizzPageState extends State<QuizzPage> {
     } else {
       setState(() => _isFinished = true);
       print('🏁 Quiz terminé! Score final: $_score/${_questions.length}');
+      
+      // Jouer son victoire/défaite selon le score
+      final percent = (_score / _questions.length) * 100;
+      _playSound(percent >= 50);
     }
   }
 
@@ -116,6 +172,58 @@ class _QuizzPageState extends State<QuizzPage> {
       appBar: AppBar(
         title: Text(widget.title),
         actions: [
+          // Bouton profil
+          IconButton(
+            icon: const Icon(Icons.person),
+            tooltip: 'Profil',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const UserProfilePage(),
+                ),
+              );
+            },
+          ),// Dans l'AppBar actions, modifiez :
+          IconButton(
+            icon: const Icon(Icons.add),
+            tooltip: 'Ajouter question',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => AddQuestionPage(themeId: widget.themeId), // Passez le themeId
+                ),
+              ).then((_) {
+                _loadQuestions();
+              });
+            },
+          ),
+          IconButton(
+          icon: const Icon(Icons.volume_up),
+          tooltip: 'Gérer les sons',
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const UploadSoundsPage(),
+              ),
+            );
+          },
+        ),
+          // Bouton ajouter question
+          IconButton(
+            icon: const Icon(Icons.add),
+            tooltip: 'Ajouter question',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const AddQuestionPage(),
+                ),
+              ).then((_) {
+                // Recharger les questions après ajout
+                _loadQuestions();
+              });
+            },
+          ),
+          // Bouton déconnexion
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Déconnexion',
@@ -222,14 +330,20 @@ class _QuizzPageState extends State<QuizzPage> {
 
   Widget _buildResultView() {
     final percent = (_score / _questions.length) * 100;
+    final isVictory = percent >= 50;
+    
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Icon(Icons.emoji_events, size: 96, color: Colors.amber),
+        Icon(
+          isVictory ? Icons.emoji_events : Icons.sentiment_dissatisfied,
+          size: 96,
+          color: isVictory ? Colors.amber : Colors.grey,
+        ),
         const SizedBox(height: 24),
-        const Text(
-          'Quiz Terminé !',
-          style: TextStyle(
+        Text(
+          isVictory ? 'Félicitations !' : 'Quiz Terminé',
+          style: const TextStyle(
             color: Colors.black87,
             fontSize: 28,
             fontWeight: FontWeight.bold,
@@ -243,8 +357,8 @@ class _QuizzPageState extends State<QuizzPage> {
         const SizedBox(height: 8),
         Text(
           '${percent.toStringAsFixed(1)}%',
-          style: const TextStyle(
-            color: Colors.amber,
+          style: TextStyle(
+            color: isVictory ? Colors.amber : Colors.grey,
             fontSize: 22,
             fontWeight: FontWeight.bold,
           ),

@@ -5,6 +5,7 @@ import 'package:tp2_flutter/presentation/pages/login_page.dart';
 import 'package:tp2_flutter/presentation/pages/quizz_page.dart';
 import 'package:tp2_flutter/presentation/themes/app_theme.dart';
 import 'package:tp2_flutter/l10n/app_localizations.dart';
+import 'package:tp2_flutter/presentation/pages/theme_selection_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,7 +50,8 @@ class AuthWrapper extends StatelessWidget {
 
         if (snapshot.hasData) {
           print('✅ Utilisateur connecté: ${snapshot.data?.email}');
-          return const QuizzPage(title: 'Quiz');
+          //return const QuizzPage(title: 'Quiz');
+          return ThemeSelectionPage();
         }
 
         print('❌ Aucun utilisateur connecté');

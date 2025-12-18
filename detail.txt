@@ -1,0 +1,409 @@
+pour l'authentification via google : 
+fadelbenomar@MacBookAir flutter_tp2 % keytool -list -v -alias androiddebugkey -keystore ~/.android/debug.keystore -storepass android -keypass android
+
+Alias name: androiddebugkey
+Creation date: Dec 9, 2025
+Entry type: PrivateKeyEntry
+Certificate chain length: 1
+Certificate[1]:
+Owner: C=US, O=Android, CN=Android Debug
+Issuer: C=US, O=Android, CN=Android Debug
+Serial number: 1
+Valid from: Tue Dec 09 17:39:24 CET 2025 until: Thu Dec 02 17:39:24 CET 2055
+Certificate fingerprints:
+         SHA1: D8:8B:C9:05:DA:77:4E:62:62:2E:06:12:62:45:1D:87:B7:A2:4A:10
+         SHA256: 35:02:07:BE:A5:51:57:FE:56:C8:FC:40:97:87:85:0E:B8:6A:4F:7C:49:45:FF:CF:54:9B:AB:23:D0:7B:9D:9D
+Signature algorithm name: SHA256withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+Version: 1
+
+Ajouter l’empreinte SHA-1
+
+Google Sign-In nécessite le SHA-1 pour l’auth Android.
+
+🔹 Générer le SHA-1 pour M1/Mac
+
+Si tu as OpenJDK 17 installé :
+
+keytool -list -v -alias androiddebugkey -keystore ~/.android/debug.keystore -storepass android -keypass android
+
+
+Copie la valeur SHA-1.
+
+Va dans Firebase Console → Paramètres du projet → Vos applications Android → Ajouter SHA-1.
+
+⚠️ Important :
+
+Pour la production, il faudra aussi le SHA-1 du keystore de production.
+
+TP3 : Flutter et Firebase - Documentation Complète
+📋 Vue d'ensemble du projet
+Application de Quiz Flutter intégrant Firebase pour l'authentification, le stockage de données (Firestore) et le stockage de fichiers (Firebase Storage).
+
+🏗️ Architecture du Projet
+lib/
+├── main.dart                          # Point d'entrée + AuthWrapper
+├── presentation/
+│   ├── pages/
+│   │   ├── login_page.dart           # Connexion (Email + Google)
+│   │   ├── register_page.dart        # Inscription
+│   │   ├── quizz_page.dart          # Page principale du quiz
+│   │   ├── add_question_page.dart   # Ajout de questions
+│   │   └── user_profile_page.dart   # Profil utilisateur + avatar
+│   ├── widgets/
+│   │   └── question_card.dart       # Widget pour afficher une question
+│   └── themes/
+│       └── app_theme.dart           # Thème bordeaux de l'app
+├── data/
+│   ├── models/
+│   │   └── question.dart            # Modèle de données Question
+│   └── services/
+│       ├── quiz_service.dart        # Service Firestore pour questions
+│       └── storage_service.dart     # Service Firebase Storage
+└── l10n/
+    └── app_localizations.dart       # Internationalisation
+
+✅ Exercice 1 - Question 1 : Firestore
+📊 Schéma des données Firestore
+Collection questions
+json{
+  "text": "La France est le plus grand pays du monde",
+  "answer": false,
+  "imagePath": "assets/images/france.png",
+  "order": 1,
+  "createdAt": Timestamp
+}
+Collection users
+json{
+  "uid": "user123",
+  "email": "user@example.com",
+  "firstName": "John",
+  "lastName": "Doe",
+  "displayName": "John Doe",
+  "phone": "+33612345678",
+  "age": 25,
+  "photoURL": "https://firebasestorage.../avatars/user123.jpg",
+  "createdAt": Timestamp,
+  "updatedAt": Timestamp
+}
+🔧 Service Firestore - quiz_service.dart
+Fonctionnalités implémentées :
+
+✅ Récupération des questions depuis Firestore (triées par ordre)
+✅ Initialisation automatique de questions par défaut si la base est vide
+✅ Gestion d'erreurs avec logs détaillés
+
+Méthodes principales :
+
+getQuestions() : Charge toutes les questions
+initializeDefaultQuestions() : Peuple la base avec 5 questions par défaut
+
+📄 Modèle de données - question.dart
+Fonctionnalités :
+
+✅ Constructeur fromFirestore() pour la désérialisation
+✅ Méthode toFirestore() pour la sérialisation
+✅ Support des images optionnelles
+
+
+✅ Exercice 1 - Question 2 : Authentification
+🔐 Méthodes d'authentification implémentées
+1. Authentification par Email/Password
+Fichiers :
+
+login_page.dart : Connexion
+register_page.dart : Inscription
+
+Fonctionnalités :
+
+✅ Connexion avec email/mot de passe
+✅ Inscription avec validation complète (prénom, nom, téléphone, âge, email, mot de passe)
+✅ Réinitialisation de mot de passe par email
+✅ Gestion d'erreurs Firebase (email déjà utilisé, mot de passe faible, etc.)
+✅ Création automatique du profil Firestore lors de l'inscription
+✅ Mise à jour du displayName dans Firebase Auth
+
+2. Authentification Google
+Implémentation dans login_page.dart :
+dartFuture<void> _handleGoogleSignIn() async {
+  final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+  final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+  
+  final credential = GoogleAuthProvider.credential(
+    accessToken: googleAuth.accessToken,
+    idToken: googleAuth.idToken,
+  );
+  
+  final UserCredential userCredential = await _auth.signInWithCredential(credential);
+  
+  // Création du profil Firestore pour nouveaux utilisateurs
+  if (userCredential.additionalUserInfo?.isNewUser ?? false) {
+    await _createUserProfile(userCredential.user!);
+  }
+}
+🔄 Gestion de l'état d'authentification - main.dart
+AuthWrapper :
+dartclass AuthWrapper extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.hasData) {
+          return const QuizzPage(title: 'Quiz');
+        }
+        return const LoginPage();
+      },
+    );
+  }
+}
+Avantages :
+
+✅ Navigation automatique basée sur l'état d'authentification
+✅ Pas de navigation manuelle nécessaire
+✅ Réactivité en temps réel aux changements d'état
+
+
+✅ Exercice 1 - Question 3 : Firebase Storage
+🖼️ Stockage d'avatars
+Service : storage_service.dart
+Upload d'avatar
+dartFuture<String?> uploadAvatar(String userId, File imageFile) async {
+  final ref = _storage.ref().child('avatars/$userId.jpg');
+  final uploadTask = ref.putFile(imageFile);
+  final snapshot = await uploadTask;
+  return await snapshot.ref.getDownloadURL();
+}
+Intégration dans user_profile_page.dart :
+
+✅ Bouton caméra sur l'avatar
+✅ Sélection d'image depuis la galerie avec ImagePicker
+✅ Redimensionnement automatique (512x512, qualité 85%)
+✅ Upload vers Firebase Storage
+✅ Mise à jour simultanée de Firestore et Firebase Auth
+✅ Affichage d'un loader pendant l'upload
+✅ Notifications de succès/erreur
+
+🔊 Stockage de sons (victoire/défaite)
+Fonctionnalités implémentées :
+
+✅ getVictorySoundUrl() : Récupère l'URL du son de victoire
+✅ getDefeatSoundUrl() : Récupère l'URL du son de défaite
+✅ Lecture automatique du son selon le score (≥50% = victoire)
+
+Intégration dans quizz_page.dart :
+dartFuture<void> _playSound(bool isVictory) async {
+  final url = isVictory ? _victorySoundUrl : _defeatSoundUrl;
+  if (url != null) {
+    await _audioPlayer.play(UrlSource(url));
+  }
+}
+Package utilisé : audioplayers
+
+🎨 Interface utilisateur
+1. Page de connexion (login_page.dart)
+
+Logo animé avec Hero animation
+Champs email et mot de passe avec validation
+Toggle visibilité du mot de passe
+Bouton "Mot de passe oublié"
+Connexion Google avec icône
+Lien vers inscription
+Design moderne avec thème bordeaux
+
+2. Page d'inscription (register_page.dart)
+
+Formulaire complet (prénom, nom, téléphone, âge, email, mot de passe)
+Validation stricte de tous les champs
+Confirmation du mot de passe
+Design cohérent avec la page de connexion
+
+3. Page de profil (user_profile_page.dart)
+
+Header avec gradient bordeaux
+Avatar circulaire avec bordure
+Bouton caméra pour changer l'avatar
+Cartes d'informations (prénom, nom, téléphone, âge, date d'inscription)
+Design élégant avec ombres et arrondis
+
+4. Page de quiz (quizz_page.dart)
+
+Affichage des questions avec QuestionCard
+Boutons VRAI/FAUX stylisés
+Compteur de questions et score
+Écran de résultat avec icône (trophée/triste) selon performance
+Bouton recommencer
+AppBar avec accès au profil, ajout de question, déconnexion
+
+5. Ajout de question (add_question_page.dart)
+
+Formulaire avec validation
+Champ texte pour la question (min 10 caractères)
+Radio buttons VRAI/FAUX stylisés
+Champ optionnel pour l'image
+Champ ordre d'affichage
+Messages d'information et astuces
+
+
+🚀 Fonctionnalités principales
+✅ Authentification
+
+ Inscription avec email/password
+ Connexion email/password
+ Connexion Google
+ Déconnexion
+ Réinitialisation mot de passe
+ Création automatique du profil Firestore
+
+✅ Gestion des questions
+
+ Chargement depuis Firestore
+ Initialisation automatique de questions par défaut
+ Ajout de nouvelles questions
+ Affichage avec images
+ Tri par ordre
+
+✅ Quiz
+
+ Navigation entre questions
+ Calcul du score
+ Écran de résultat avec pourcentage
+ Sons victoire/défaite selon performance
+ Réinitialisation du quiz
+
+✅ Profil utilisateur
+
+ Affichage des informations
+ Upload d'avatar
+ Mise à jour avatar en temps réel
+ Stockage sur Firebase Storage
+
+✅ Stockage
+
+ Avatars sur Storage (avatars/userId.jpg)
+ Sons sur Storage (sounds/victory.mp3, sounds/defeat.mp3)
+ URLs récupérées et utilisées dans l'app
+
+
+⚠️ Problème identifié : Firebase Storage
+🔴 Erreur actuelle
+
+"L'emplacement de vos données a été défini sur une région non compatible avec les buckets Storage sans frais."
+
+💡 Solutions
+Solution 1 : Créer un bucket manuellement
+
+Aller dans la console Firebase
+Storage → Commencer
+Choisir une région compatible (ex: us-central1, europe-west1)
+Accepter les règles de sécurité
+
+Solution 2 : Modifier les règles de sécurité
+Dans la console Firebase → Storage → Rules :
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /avatars/{userId}/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /sounds/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if false; // Seuls les admins uploadent les sons
+    }
+  }
+}
+Solution 3 : Uploader manuellement les sons
+
+Console Firebase → Storage
+Créer dossier sounds/
+Upload victory.mp3 et defeat.mp3
+
+
+📦 Dépendances
+yamldependencies:
+  flutter:
+    sdk: flutter
+  
+  # Firebase
+  firebase_core: ^latest
+  firebase_auth: ^latest
+  cloud_firestore: ^latest
+  firebase_storage: ^latest
+  
+  # Auth Google
+  google_sign_in: ^latest
+  
+  # Images
+  image_picker: ^latest
+  
+  # Audio
+  audioplayers: ^latest
+  
+  # Internationalisation
+  flutter_localizations:
+    sdk: flutter
+  intl: ^latest
+
+🔧 Configuration Firebase
+Fichiers nécessaires
+
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+lib/firebase_options.dart (généré par FlutterFire CLI)
+
+Activation des services
+
+✅ Authentication (Email/Password + Google)
+✅ Firestore Database
+⚠️ Storage (à configurer - voir section problème)
+
+
+🎯 Points forts du projet
+
+Architecture propre : Séparation models/services/pages
+Gestion d'erreurs robuste : Try-catch + logs détaillés
+UX soignée : Animations, loaders, notifications
+Sécurité : Validation côté client + règles Firestore
+Responsive : SingleChildScrollView, SafeArea
+Internationalisation : Support multilingue prêt
+
+
+🐛 Points à améliorer
+
+⚠️ Storage non configuré : Bucket à créer
+🔄 Gestion des erreurs Storage : Améliorer les fallbacks
+📱 Tests unitaires : Ajouter des tests pour les services
+🔒 Règles Firestore : Sécuriser davantage (actuellement permissives)
+♿ Accessibilité : Ajouter des labels pour screen readers
+
+
+📝 Logs et debugging
+Tous les fichiers incluent des print() détaillés avec emojis :
+
+🔵 : Opération en cours
+✅ : Succès
+❌ : Erreur
+⚠️ : Avertissement
+📥/📤 : Chargement/Upload
+
+Exemple :
+dartprint('🔵 Connexion Google...');
+print('✅ Connexion Google réussie !');
+print('❌ Erreur Google Sign-In: $e');
+
+🚀 Prochaines étapes
+
+Configurer Storage → Créer le bucket Firebase
+Uploader les sons → victory.mp3 et defeat.mp3
+Tester l'avatar → Upload depuis l'interface
+Améliorer les règles → Firestore + Storage
+Ajouter Analytics → Tracking des événements (optionnel)
+
+
+📚 Ressources
+
+Firebase Flutter Setup
+FlutterFire Documentation
+ImagePicker Package
+Audioplayers Package
