@@ -4,7 +4,7 @@ import 'package:audioplayers/audioplayers.dart';
 import '../../data/models/question.dart';
 import '../../data/services/quiz_service.dart';
 import '../../data/services/storage_service.dart';
-import '../widgets/question_card.dart';
+import '../widgets/question_widget.dart'; // ✅ Import du nouveau widget
 import '../themes/app_theme.dart';
 import 'add_question_page.dart';
 import 'user_profile_page.dart';
@@ -56,7 +56,6 @@ class _QuizzPageState extends State<QuizzPage> {
     setState(() => _isLoading = true);
     
     try {
-      // Charger les questions selon la thématique
       final questions = widget.themeId != null 
           ? await _quizService.getQuestionsByTheme(widget.themeId!)
           : await _quizService.getQuestions();
@@ -77,43 +76,37 @@ class _QuizzPageState extends State<QuizzPage> {
   }
 
   Future<void> _loadSounds() async {
-  print('🔊 Chargement des sons...');
-  
-  final victory = await _storageService.getVictorySoundUrl();
-  final defeat = await _storageService.getDefeatSoundUrl();
+    print('🔊 Chargement des sons...');
+    
+    final victory = await _storageService.getVictorySoundUrl();
+    final defeat = await _storageService.getDefeatSoundUrl();
 
-  if (!mounted) return;
+    if (!mounted) return;
 
-  setState(() {
-    _victorySoundUrl = victory;
-    _defeatSoundUrl = defeat;
-  });
+    setState(() {
+      _victorySoundUrl = victory;
+      _defeatSoundUrl = defeat;
+    });
 
-  if (_victorySoundUrl != null) {
-    print(' Son victoire prêt');
+    if (_victorySoundUrl != null) print(' Son victoire prêt');
+    if (_defeatSoundUrl != null) print(' Son défaite prêt');
   }
-  if (_defeatSoundUrl != null) {
-    print(' Son défaite prêt');
-  }
-}
-
 
   Future<void> _playSound(bool isVictory) async {
-  try {
-    final url = isVictory ? _victorySoundUrl : _defeatSoundUrl;
+    try {
+      final url = isVictory ? _victorySoundUrl : _defeatSoundUrl;
 
-    if (url == null) {
-      print('⚠️ Aucun son disponible (${isVictory ? "victoire" : "défaite"})');
-      return;
+      if (url == null) {
+        print('⚠️ Aucun son disponible (${isVictory ? "victoire" : "défaite"})');
+        return;
+      }
+
+      await _audioPlayer.play(UrlSource(url));
+      print(' Son joué: ${isVictory ? "victoire" : "défaite"}');
+    } catch (e) {
+      print(' Erreur lecture son: $e');
     }
-
-    await _audioPlayer.play(UrlSource(url));
-    print(' Son joué: ${isVictory ? "victoire" : "défaite"}');
-  } catch (e) {
-    print(' Erreur lecture son: $e');
   }
-}
-
 
   void _answer(bool choice) {
     if (_isFinished || _questions.isEmpty) return;
@@ -122,9 +115,9 @@ class _QuizzPageState extends State<QuizzPage> {
     
     if (isCorrect) {
       setState(() => _score++);
-      print('✅ Bonne réponse! Score: $_score');
+      print(' Bonne réponse! Score: $_score');
     } else {
-      print('❌ Mauvaise réponse');
+      print(' Mauvaise réponse');
     }
 
     if (_currentIndex < _questions.length - 1) {
@@ -170,11 +163,8 @@ class _QuizzPageState extends State<QuizzPage> {
 
     if (confirm == true) {
       print('👋 Déconnexion...');
-      
-      // Déconnexion Firebase
       await FirebaseAuth.instance.signOut();
       
-      // Vider toute la pile de navigation et revenir à la racine (AuthWrapper)
       if (mounted) {
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
@@ -187,7 +177,6 @@ class _QuizzPageState extends State<QuizzPage> {
       appBar: AppBar(
         title: Text(widget.title),
         actions: [
-          // Bouton profil
           IconButton(
             icon: const Icon(Icons.person),
             tooltip: 'Profil',
@@ -199,7 +188,6 @@ class _QuizzPageState extends State<QuizzPage> {
               );
             },
           ),
-          // Bouton ajouter question
           IconButton(
             icon: const Icon(Icons.add),
             tooltip: 'Ajouter question',
@@ -211,7 +199,6 @@ class _QuizzPageState extends State<QuizzPage> {
               ).then((_) => _loadQuestions());
             },
           ),
-          // Bouton gérer les sons
           IconButton(
             icon: const Icon(Icons.volume_up),
             tooltip: 'Gérer les sons',
@@ -223,7 +210,6 @@ class _QuizzPageState extends State<QuizzPage> {
               );
             },
           ),
-          // Bouton déconnexion
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Déconnexion',
@@ -275,11 +261,14 @@ class _QuizzPageState extends State<QuizzPage> {
     );
   }
 
+  ///Utilise QuestionWidget au lieu de QuestionCard
   Widget _buildQuestionView() {
     final primary = Theme.of(context).colorScheme.primary;
+    
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
+        // Indicateur de progression
         Text(
           'Question ${_currentIndex + 1} / ${_questions.length}',
           style: TextStyle(
@@ -289,48 +278,31 @@ class _QuizzPageState extends State<QuizzPage> {
           ),
         ),
         const SizedBox(height: 24),
-        QuestionCard(question: _questions[_currentIndex]),
-        const SizedBox(height: 28),
-        Row(
-          children: [
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () => _answer(true),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.all(14),
-                ),
-                child: const Text(
-                  'VRAI',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () => _answer(false),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.all(14),
-                ),
-                child: const Text(
-                  'FAUX',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                ),
-              ),
-            ),
-          ],
+        
+        // Image + Question + Boutons
+        QuestionWidget(
+          key: ValueKey(_questions[_currentIndex].id), // Force rebuild à chaque question
+          question: _questions[_currentIndex],
+          onAnswer: _answer,
         ),
+        
         const SizedBox(height: 20),
-        Text(
-          'Score: $_score',
-          style: TextStyle(
-            color: primary.withOpacity(0.9),
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
+        
+        // Score
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          decoration: BoxDecoration(
+            color: primary.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: primary.withOpacity(0.3)),
+          ),
+          child: Text(
+            'Score: $_score / ${_questions.length}',
+            style: TextStyle(
+              color: primary,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ],
