@@ -8,17 +8,18 @@ import '../widgets/question_card.dart';
 import '../themes/app_theme.dart';
 import 'add_question_page.dart';
 import 'user_profile_page.dart';
-import 'user_profile_page.dart';
 import 'upload_sounds_page.dart';
 
 class QuizzPage extends StatefulWidget {
   final String title;
   final String? themeId;
-const QuizzPage({
+  
+  const QuizzPage({
     super.key, 
     required this.title,
     this.themeId,
   });
+  
   @override
   State<QuizzPage> createState() => _QuizzPageState();
 }
@@ -39,7 +40,7 @@ class _QuizzPageState extends State<QuizzPage> {
   @override
   void initState() {
     super.initState();
-    print('🎮 QuizzPage initialisée');
+    print('🎮 QuizzPage initialisée pour thème: ${widget.themeId ?? "tous"}');
     _loadQuestions();
     _loadSounds();
   }
@@ -51,26 +52,24 @@ class _QuizzPageState extends State<QuizzPage> {
   }
 
   Future<void> _loadQuestions() async {
-    print('🔄 Début du chargement des questions...');
+    print(' Début du chargement des questions...');
     setState(() => _isLoading = true);
     
     try {
-      // Initialiser les questions par défaut si nécessaire
-      await _quizService.initializeDefaultQuestions();
+      // Charger les questions selon la thématique
+      final questions = widget.themeId != null 
+          ? await _quizService.getQuestionsByTheme(widget.themeId!)
+          : await _quizService.getQuestions();
       
-      // Charger les questions
-  final questions = widget.themeId != null 
-      ? await _quizService.getQuestionsByTheme(widget.themeId!)
-      : await _quizService.getQuestions();      
       if (mounted) {
         setState(() {
           _questions = questions;
           _isLoading = false;
         });
-        print('✅ Questions chargées: ${_questions.length} questions');
+        print(' ${_questions.length} questions chargées');
       }
     } catch (e) {
-      print('❌ Erreur lors du chargement: $e');
+      print(' Erreur lors du chargement: $e');
       if (mounted) {
         setState(() => _isLoading = false);
       }
@@ -78,31 +77,43 @@ class _QuizzPageState extends State<QuizzPage> {
   }
 
   Future<void> _loadSounds() async {
-    print('🔊 Chargement des sons...');
-    _victorySoundUrl = await _storageService.getVictorySoundUrl();
-    _defeatSoundUrl = await _storageService.getDefeatSoundUrl();
-    
-    if (_victorySoundUrl != null) {
-      print('✅ Son victoire chargé');
-    }
-    if (_defeatSoundUrl != null) {
-      print('✅ Son défaite chargé');
-    }
+  print('🔊 Chargement des sons...');
+  
+  final victory = await _storageService.getVictorySoundUrl();
+  final defeat = await _storageService.getDefeatSoundUrl();
+
+  if (!mounted) return;
+
+  setState(() {
+    _victorySoundUrl = victory;
+    _defeatSoundUrl = defeat;
+  });
+
+  if (_victorySoundUrl != null) {
+    print(' Son victoire prêt');
   }
+  if (_defeatSoundUrl != null) {
+    print(' Son défaite prêt');
+  }
+}
+
 
   Future<void> _playSound(bool isVictory) async {
-    try {
-      final url = isVictory ? _victorySoundUrl : _defeatSoundUrl;
-      if (url != null) {
-        await _audioPlayer.play(UrlSource(url));
-        print('🔊 Son joué: ${isVictory ? "victoire" : "défaite"}');
-      } else {
-        print('⚠️ URL du son non disponible');
-      }
-    } catch (e) {
-      print('❌ Erreur lecture son: $e');
+  try {
+    final url = isVictory ? _victorySoundUrl : _defeatSoundUrl;
+
+    if (url == null) {
+      print('⚠️ Aucun son disponible (${isVictory ? "victoire" : "défaite"})');
+      return;
     }
+
+    await _audioPlayer.play(UrlSource(url));
+    print(' Son joué: ${isVictory ? "victoire" : "défaite"}');
+  } catch (e) {
+    print(' Erreur lecture son: $e');
   }
+}
+
 
   void _answer(bool choice) {
     if (_isFinished || _questions.isEmpty) return;
@@ -122,7 +133,6 @@ class _QuizzPageState extends State<QuizzPage> {
       setState(() => _isFinished = true);
       print('🏁 Quiz terminé! Score final: $_score/${_questions.length}');
       
-      // Jouer son victoire/défaite selon le score
       final percent = (_score / _questions.length) * 100;
       _playSound(percent >= 50);
     }
@@ -160,14 +170,19 @@ class _QuizzPageState extends State<QuizzPage> {
 
     if (confirm == true) {
       print('👋 Déconnexion...');
+      
+      // Déconnexion Firebase
       await FirebaseAuth.instance.signOut();
+      
+      // Vider toute la pile de navigation et revenir à la racine (AuthWrapper)
+      if (mounted) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    print('🏗️ Building QuizzPage - isLoading: $_isLoading, questions: ${_questions.length}');
-    
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
@@ -183,31 +198,7 @@ class _QuizzPageState extends State<QuizzPage> {
                 ),
               );
             },
-          ),// Dans l'AppBar actions, modifiez :
-          IconButton(
-            icon: const Icon(Icons.add),
-            tooltip: 'Ajouter question',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => AddQuestionPage(themeId: widget.themeId), // Passez le themeId
-                ),
-              ).then((_) {
-                _loadQuestions();
-              });
-            },
           ),
-          IconButton(
-          icon: const Icon(Icons.volume_up),
-          tooltip: 'Gérer les sons',
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const UploadSoundsPage(),
-              ),
-            );
-          },
-        ),
           // Bouton ajouter question
           IconButton(
             icon: const Icon(Icons.add),
@@ -215,12 +206,21 @@ class _QuizzPageState extends State<QuizzPage> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => const AddQuestionPage(),
+                  builder: (context) => AddQuestionPage(themeId: widget.themeId),
                 ),
-              ).then((_) {
-                // Recharger les questions après ajout
-                _loadQuestions();
-              });
+              ).then((_) => _loadQuestions());
+            },
+          ),
+          // Bouton gérer les sons
+          IconButton(
+            icon: const Icon(Icons.volume_up),
+            tooltip: 'Gérer les sons',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const UploadSoundsPage(),
+                ),
+              );
             },
           ),
           // Bouton déconnexion
@@ -251,15 +251,24 @@ class _QuizzPageState extends State<QuizzPage> {
         children: [
           const Icon(Icons.quiz_outlined, size: 80, color: Colors.grey),
           const SizedBox(height: 20),
-          const Text(
-            'Aucune question disponible',
-            style: TextStyle(fontSize: 18, color: Colors.grey),
+          Text(
+            widget.themeId != null 
+                ? 'Aucune question disponible pour cette thématique'
+                : 'Aucune question disponible',
+            style: const TextStyle(fontSize: 18, color: Colors.grey),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
           ElevatedButton.icon(
-            onPressed: _loadQuestions,
-            icon: const Icon(Icons.refresh),
-            label: const Text('Réessayer'),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => AddQuestionPage(themeId: widget.themeId),
+                ),
+              ).then((_) => _loadQuestions());
+            },
+            icon: const Icon(Icons.add),
+            label: const Text('Ajouter une question'),
           ),
         ],
       ),

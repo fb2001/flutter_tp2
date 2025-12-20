@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../data/models/theme.dart';
 import '../../data/services/theme_service.dart';
+import '../../data/services/quiz_service.dart';
 import '../themes/app_theme.dart';
 import 'quizz_page.dart';
 import 'add_theme_page.dart';
-
 class ThemeSelectionPage extends StatefulWidget {
   const ThemeSelectionPage({super.key});
 
@@ -110,6 +111,34 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
     }
   }
 
+  Future<void> _handleLogout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Déconnexion'),
+        content: const Text('Voulez-vous vraiment vous déconnecter ?'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Déconnexion'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      print('👋 Déconnexion depuis ThemeSelectionPage...');
+      await FirebaseAuth.instance.signOut();
+      // AuthWrapper va automatiquement rediriger vers LoginPage
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -121,6 +150,11 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
             icon: const Icon(Icons.add_circle_outline),
             tooltip: 'Créer une thématique',
             onPressed: _navigateToAddTheme,
+          ),
+       IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Déconnexion',
+            onPressed: _handleLogout,
           ),
         ],
       ),

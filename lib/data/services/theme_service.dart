@@ -5,15 +5,18 @@ class ThemeService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final String _collectionName = 'themes';
 
-  /// Récupérer toutes les thématiques
+  /// Récupérer toutes les thématiques avec compteurs synchronisés
   Future<List<QuizTheme>> getThemes() async {
     try {
-      print(' Chargement des thématiques...');
+      print('📚 Chargement des thématiques...');
       
       final snapshot = await _firestore
           .collection(_collectionName)
           .orderBy('name')
           .get();
+
+      // ✨ AUTO-SYNCHRONISATION : Mettre à jour les compteurs en arrière-plan
+      _autoSyncQuestionCounts(snapshot.docs);
 
       print(' ${snapshot.docs.length} thématiques chargées');
 
@@ -23,6 +26,32 @@ class ThemeService {
     } catch (e) {
       print(' Erreur chargement thématiques: $e');
       return [];
+    }
+  }
+
+  Future<void> _autoSyncQuestionCounts(List<QueryDocumentSnapshot<Map<String, dynamic>>> themeDocs) async {
+    try {
+      for (var themeDoc in themeDocs) {
+        final themeId = themeDoc.id;
+        final currentCount = themeDoc.data()['questionCount'] ?? 0;
+        
+        // Compter les vraies questions
+        final questionsSnapshot = await _firestore
+            .collection('questions')
+            .where('themeId', isEqualTo: themeId)
+            .get();
+        
+        final realCount = questionsSnapshot.docs.length;
+        
+        // Si le compteur est différent, le mettre à jour
+        if (currentCount != realCount) {
+          await themeDoc.reference.update({'questionCount': realCount});
+          print(' Compteur synchronisé pour ${themeDoc.data()['name']}: $currentCount → $realCount');
+        }
+      }
+    } catch (e) {
+      print(' Erreur auto-sync: $e');
+      // Ne pas bloquer l'app si ça échoue
     }
   }
 
@@ -67,7 +96,7 @@ class ThemeService {
   /// Supprimer une thématique (avec ses questions)
   Future<bool> deleteTheme(String themeId) async {
     try {
-      print('🗑️ Suppression de la thématique: $themeId');
+      print(' Suppression de la thématique: $themeId');
       
       // Supprimer d'abord toutes les questions de cette thématique
       final questionsSnapshot = await _firestore
@@ -93,39 +122,35 @@ class ThemeService {
   /// Initialiser les thématiques par défaut
   Future<void> initializeDefaultThemes() async {
     try {
-      print(' Vérification des thématiques existantes...');
+      print('🔍 Vérification des thématiques existantes...');
       
       final existingThemes = await _firestore.collection(_collectionName).get();
       
       if (existingThemes.docs.isEmpty) {
-        print(' Initialisation des thématiques par défaut...');
+        print('📝 Initialisation des thématiques par défaut...');
         
         final themes = [
           {
             'name': 'Géographie',
             'description': 'Questions sur les pays, capitales et géographie mondiale',
-            'iconPath': 'assets/icons/geography.png',
             'questionCount': 0,
             'createdAt': FieldValue.serverTimestamp(),
           },
           {
             'name': 'Histoire',
             'description': 'Questions sur les événements historiques',
-            'iconPath': 'assets/icons/history.png',
             'questionCount': 0,
             'createdAt': FieldValue.serverTimestamp(),
           },
           {
             'name': 'Sciences',
             'description': 'Questions sur la biologie, physique et chimie',
-            'iconPath': 'assets/icons/science.png',
             'questionCount': 0,
             'createdAt': FieldValue.serverTimestamp(),
           },
           {
             'name': 'Culture Générale',
             'description': 'Questions variées sur divers sujets',
-            'iconPath': 'assets/icons/culture.png',
             'questionCount': 0,
             'createdAt': FieldValue.serverTimestamp(),
           },
