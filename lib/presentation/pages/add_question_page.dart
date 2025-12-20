@@ -1,11 +1,14 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../data/models/theme.dart';
-import '../../data/services/theme_service.dart';
 import '../../data/models/question.dart';
+import '../../data/services/theme_service.dart';
 import '../../data/services/quiz_service.dart';
+import '../../data/services/storage_service.dart';
+
 class AddQuestionPage extends StatefulWidget {
-  final String? themeId; // ID de la thématique (REQUIS)
+  final String? themeId;
   
   const AddQuestionPage({super.key, this.themeId});
 
@@ -16,29 +19,29 @@ class AddQuestionPage extends StatefulWidget {
 class _AddQuestionPageState extends State<AddQuestionPage> {
   final _formKey = GlobalKey<FormState>();
   final _textController = TextEditingController();
-  final _imagePathController = TextEditingController();
   final _orderController = TextEditingController();
   
   bool _answer = true;
   bool _isLoading = false;
   String? _selectedThemeId;
   List<QuizTheme> _themes = [];
-  bool _themeIsLocked = false; // Indique si la thématique est verrouillée
+  bool _themeIsLocked = false;
+  
+  // ✨ NOUVEAU : Gestion de l'image
+  File? _selectedImage;
+  final ImagePicker _imagePicker = ImagePicker();
 
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final ThemeService _themeService = ThemeService();
+  final StorageService _storageService = StorageService();
 
   @override
   void initState() {
     super.initState();
     
-    // Si un themeId est passé, on le verrouille (pas modifiable)
     if (widget.themeId != null && widget.themeId!.isNotEmpty) {
       _selectedThemeId = widget.themeId;
       _themeIsLocked = true;
       print('✅ Thématique verrouillée: ${widget.themeId}');
-    } else {
-      print('⚠️ Aucune thématique pré-sélectionnée');
     }
     
     _loadThemes();
@@ -51,16 +54,12 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       if (mounted) {
         setState(() => _themes = themes);
         
-        // Vérifier que la thématique verrouillée existe bien
         if (_themeIsLocked && _selectedThemeId != null) {
           final themeExists = themes.any((t) => t.id == _selectedThemeId);
           if (!themeExists) {
             print('❌ ERREUR: Thématique $_selectedThemeId introuvable!');
             _showError('Thématique introuvable');
             Navigator.of(context).pop();
-          } else {
-            final themeName = themes.firstWhere((t) => t.id == _selectedThemeId).name;
-            print('✅ Thématique trouvée: $themeName (${_selectedThemeId})');
           }
         }
       }
@@ -69,10 +68,38 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
     }
   }
 
+  /// ✨ NOUVEAU : Sélectionner une image depuis la galerie
+  Future<void> _pickImage() async {
+    try {
+      final pickedFile = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+
+      if (pickedFile != null) {
+        setState(() {
+          _selectedImage = File(pickedFile.path);
+        });
+        print('✅ Image sélectionnée: ${pickedFile.path}');
+      }
+    } catch (e) {
+      print('❌ Erreur sélection image: $e');
+      _showError('Erreur lors de la sélection de l\'image');
+    }
+  }
+
+  /// ✨ NOUVEAU : Retirer l'image sélectionnée
+  void _removeImage() {
+    setState(() {
+      _selectedImage = null;
+    });
+  }
+
   @override
   void dispose() {
     _textController.dispose();
-    _imagePathController.dispose();
     _orderController.dispose();
     super.dispose();
   }
@@ -90,61 +117,79 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
   }
 
   Future<void> _addQuestion() async {
-  if (!_formKey.currentState!.validate()) return;
-  
-  if (_selectedThemeId == null || _selectedThemeId!.isEmpty) {
-    _showError('Erreur: Aucune thématique sélectionnée');
-    return;
-  }
-
-  setState(() => _isLoading = true);
-
-  try {
-    print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    print(' AJOUT DE QUESTION');
-    print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    if (!_formKey.currentState!.validate()) return;
     
-    final question = Question(
-      id: '', // Sera généré par Firestore
-      text: _textController.text.trim(),
-      answer: _answer,
-      imagePath: _imagePathController.text.trim().isNotEmpty 
-          ? _imagePathController.text.trim() 
-          : null,
-      order: int.tryParse(_orderController.text) ?? 999,
-      themeId: _selectedThemeId!,
-      createdAt: DateTime.now(),
-    );
+    if (_selectedThemeId == null || _selectedThemeId!.isEmpty) {
+      _showError('Erreur: Aucune thématique sélectionnée');
+      return;
+    }
 
-    // ✨ Utiliser la nouvelle méthode qui auto-sync
-    final questionId = await QuizService().addQuestion(question);
-    
-    if (questionId != null) {
-      print(' Question créée et compteur mis à jour automatiquement');
+    setState(() => _isLoading = true);
+
+    try {
+      print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      print('📝 AJOUT DE QUESTION');
       print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('✅ Question ajoutée avec succès !'),
-            backgroundColor: Colors.green,
-            behavior: SnackBarBehavior.floating,
-            duration: Duration(seconds: 2),
-          ),
+      String? imageUrl;
+      
+      // ✨ NOUVEAU : Upload de l'image si sélectionnée
+      if (_selectedImage != null) {
+        print('📤 Upload de l\'image en cours...');
+        
+        // Générer un ID temporaire pour la question
+        final tempQuestionId = DateTime.now().millisecondsSinceEpoch.toString();
+        
+        imageUrl = await _storageService.uploadQuestionImage(
+          tempQuestionId,
+          _selectedImage!,
         );
+        
+        if (imageUrl == null) {
+          throw Exception('Échec de l\'upload de l\'image');
+        }
+        
+        print('✅ Image uploadée: $imageUrl');
+      }
+      
+      final question = Question(
+        id: '',
+        text: _textController.text.trim(),
+        answer: _answer,
+        imagePath: imageUrl, // ✨ URL Firebase au lieu du chemin local
+        order: int.tryParse(_orderController.text) ?? 999,
+        themeId: _selectedThemeId!,
+        createdAt: DateTime.now(),
+      );
 
-        Navigator.of(context).pop(true);
+      final questionId = await QuizService().addQuestion(question);
+      
+      if (questionId != null) {
+        print('✅ Question créée et compteur mis à jour automatiquement');
+        print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('✅ Question ajoutée avec succès !'),
+              backgroundColor: Colors.green,
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 2),
+            ),
+          );
+
+          Navigator.of(context).pop(true);
+        }
+      }
+    } catch (e) {
+      print('❌ ERREUR lors de l\'ajout: $e');
+      _showError('Erreur: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
       }
     }
-  } catch (e) {
-    print(' ERREUR lors de l\'ajout: $e');
-    _showError('Erreur: $e');
-  } finally {
-    if (mounted) {
-      setState(() => _isLoading = false);
-    }
   }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +249,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
                       ),
                       const SizedBox(height: 24),
 
-                      // Sélection de la thématique (désactivée si verrouillée)
+                      // Sélection de la thématique
                       DropdownButtonFormField<String>(
                         value: _selectedThemeId,
                         decoration: InputDecoration(
@@ -247,10 +292,9 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
                           );
                         }).toList(),
                         onChanged: _themeIsLocked 
-                            ? null // Désactivé si verrouillé
+                            ? null
                             : (value) {
                                 setState(() => _selectedThemeId = value);
-                                print('🔄 Thématique sélectionnée: $value');
                               },
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -396,29 +440,94 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
                       ),
                       const SizedBox(height: 20),
 
-                      // Champ Image (optionnel)
-                      TextFormField(
-                        controller: _imagePathController,
-                        decoration: InputDecoration(
-                          labelText: 'Chemin de l\'image (optionnel)',
-                          hintText: 'Ex: assets/images/france.png',
-                          prefixIcon: const Icon(Icons.image),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.grey[300]!),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFF7B1B1B),
-                              width: 2,
+                      // ✨ NOUVEAU : Section Image
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.grey[300]!),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 5,
+                              offset: const Offset(0, 2),
                             ),
-                          ),
-                          filled: true,
-                          fillColor: Colors.grey[50],
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.image, color: Colors.grey[700]),
+                                const SizedBox(width: 12),
+                                const Text(
+                                  'Image (optionnel)',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF2C3E50),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            
+                            if (_selectedImage == null)
+                              OutlinedButton.icon(
+                                onPressed: _pickImage,
+                                icon: const Icon(Icons.add_photo_alternate),
+                                label: const Text('Sélectionner une image'),
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                              )
+                            else
+                              Column(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.file(
+                                      _selectedImage!,
+                                      height: 200,
+                                      width: double.infinity,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: OutlinedButton.icon(
+                                          onPressed: _pickImage,
+                                          icon: const Icon(Icons.swap_horiz),
+                                          label: const Text('Changer'),
+                                          style: OutlinedButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(vertical: 12),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: OutlinedButton.icon(
+                                          onPressed: _removeImage,
+                                          icon: const Icon(Icons.delete, color: Colors.red),
+                                          label: const Text('Retirer'),
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: Colors.red,
+                                            padding: const EdgeInsets.symmetric(vertical: 12),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 20),

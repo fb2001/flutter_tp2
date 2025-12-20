@@ -31,6 +31,45 @@ class StorageService {
     }
   }
 
+  Future<String?> uploadQuestionImage(String questionId, File imageFile) async {
+    try {
+      print(' Upload image question: $questionId');
+      
+      // Stocker dans le dossier questions/
+      final ref = _storage.ref().child('questions/$questionId.jpg');
+      
+      final metadata = SettableMetadata(
+        contentType: 'image/jpeg',
+        customMetadata: {'questionId': questionId},
+      );
+      
+      final uploadTask = ref.putFile(imageFile, metadata);
+      final snapshot = await uploadTask;
+      final downloadUrl = await snapshot.ref.getDownloadURL();
+      
+      print(' Image question uploadée: $downloadUrl');
+      return downloadUrl;
+    } catch (e) {
+      print(' Erreur upload image question: $e');
+      return null;
+    }
+  }
+
+  ///  Supprimer image de question
+  Future<bool> deleteQuestionImage(String imageUrl) async {
+    try {
+      // Extraire le chemin depuis l'URL Firebase
+      final ref = _storage.refFromURL(imageUrl);
+      await ref.delete();
+      print(' Image question supprimée');
+      return true;
+    } catch (e) {
+      print(' Erreur suppression image: $e');
+      return false;
+    }
+  }
+
+
   /// Upload son (victoire/défaite)
   Future<String?> uploadSound(String soundName, File audioFile) async {
     try {

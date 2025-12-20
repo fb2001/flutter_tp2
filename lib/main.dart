@@ -10,9 +10,9 @@ import 'package:tp2_flutter/presentation/pages/theme_selection_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  print('🚀 Initialisation de Firebase...');
+  print(' Initialisation de Firebase...');
   await Firebase.initializeApp();
-  print('✅ Firebase initialisé');
+  print(' Firebase initialisé');
   
   runApp(const MyApp());
 }
@@ -49,12 +49,12 @@ class AuthWrapper extends StatelessWidget {
         }
 
         if (snapshot.hasData) {
-          print('✅ Utilisateur connecté: ${snapshot.data?.email}');
+          print(' Utilisateur connecté: ${snapshot.data?.email}');
           //return const QuizzPage(title: 'Quiz');
           return ThemeSelectionPage();
         }
 
-        print('❌ Aucun utilisateur connecté');
+        print(' Aucun utilisateur connecté');
         return const LoginPage();
       },
     );

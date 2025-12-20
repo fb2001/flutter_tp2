@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../data/services/Storage_Service.dart';
+import '../../data/services/storage_service.dart';
+import '../../data/services/user_service.dart';
 
 class UserProfilePage extends StatefulWidget {
   const UserProfilePage({super.key});
@@ -14,7 +15,7 @@ class UserProfilePage extends StatefulWidget {
 
 class _UserProfilePageState extends State<UserProfilePage> {
   final StorageService _storageService = StorageService();
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final UserService _userService = UserService();
   final FirebaseAuth _auth = FirebaseAuth.instance;
   
   bool _isUploading = false;
@@ -27,23 +28,42 @@ class _UserProfilePageState extends State<UserProfilePage> {
     _loadUserData();
   }
 
+  // Chargement avec cache
   Future<void> _loadUserData() async {
-    final user = _auth.currentUser;
-    if (user == null) return;
-
     try {
-      print('📥 Chargement des données utilisateur...');
-      final doc = await _firestore.collection('users').doc(user.uid).get();
+      // Charger depuis le cache (instantané)
+      final userData = await _userService.getUserData();
       
-      if (doc.exists) {
+      if (userData != null && mounted) {
         setState(() {
-          _userData = doc.data();
-          _avatarUrl = _userData?['photoURL'];
+          _userData = userData;
+          _avatarUrl = userData['photoURL'];
         });
-        print('✅ Données utilisateur chargées');
+        print(' Données chargées depuis le cache');
+      }
+      
+      // Rafraîchir en arrière-plan si nécessaire
+      _refreshInBackground();
+      
+    } catch (e) {
+      print(' Erreur chargement profil: $e');
+    }
+  }
+
+  /// Rafraîchissement silencieux en arrière-plan
+  Future<void> _refreshInBackground() async {
+    try {
+      final userData = await _userService.getUserData(forceRefresh: true);
+      
+      if (userData != null && mounted) {
+        setState(() {
+          _userData = userData;
+          _avatarUrl = userData['photoURL'];
+        });
       }
     } catch (e) {
-      print('❌ Erreur chargement profil: $e');
+      print(' Erreur rafraîchissement: $e');
+      // Pas grave, on garde les données du cache
     }
   }
 
@@ -52,7 +72,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
     if (user == null) return;
 
     try {
-      // Sélectionner une image
       final picker = ImagePicker();
       final pickedFile = await picker.pickImage(
         source: ImageSource.gallery,
@@ -62,44 +81,41 @@ class _UserProfilePageState extends State<UserProfilePage> {
       );
 
       if (pickedFile == null) {
-        print('⚠️ Aucune image sélectionnée');
+        print('Aucune image sélectionnée');
         return;
       }
 
       setState(() => _isUploading = true);
-      print('📤 Upload de l\'avatar...');
+      print(' Upload de l\'avatar...');
 
-      // Upload sur Firebase Storage
       final file = File(pickedFile.path);
       final downloadUrl = await _storageService.uploadAvatar(user.uid, file);
 
       if (downloadUrl != null) {
-        // Mettre à jour Firestore
-        await _firestore.collection('users').doc(user.uid).update({
-          'photoURL': downloadUrl,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
+        // Utiliser UserService pour mettre à jour
+        final success = await _userService.updateAvatar(downloadUrl);
 
-        // Mettre à jour Firebase Auth
-        await user.updatePhotoURL(downloadUrl);
+        if (success) {
+          setState(() => _avatarUrl = downloadUrl);
+          print(' Avatar mis à jour avec succès');
 
-        setState(() => _avatarUrl = downloadUrl);
-        print('✅ Avatar mis à jour avec succès');
-
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Avatar mis à jour avec succès !'),
-              backgroundColor: Colors.green,
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(' Avatar mis à jour avec succès !'),
+                backgroundColor: Colors.green,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+        } else {
+          throw Exception('Échec de la mise à jour');
         }
       } else {
         throw Exception('Échec de l\'upload');
       }
     } catch (e) {
-      print('❌ Erreur upload avatar: $e');
+      print(' Erreur upload avatar: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -122,159 +138,186 @@ class _UserProfilePageState extends State<UserProfilePage> {
       appBar: AppBar(
         title: const Text('Mon Profil'),
         elevation: 0,
+        actions: [
+          //  Bouton rafraîchir
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Rafraîchir',
+            onPressed: () async {
+              _userService.clearCache();
+              await _loadUserData();
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(' Profil rafraîchi'),
+                    duration: Duration(seconds: 1),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              }
+            },
+          ),
+        ],
       ),
       body: _userData == null
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              child: Column(
-                children: [
-                  // Header avec dégradé bordeaux
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 40),
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Color(0xFF7B1B1B), Color(0xFF4E0E0E)],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
+          : RefreshIndicator(
+              onRefresh: () async {
+                _userService.clearCache();
+                await _loadUserData();
+              },
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  children: [
+                    // Header avec dégradé bordeaux
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 40),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [Color(0xFF7B1B1B), Color(0xFF4E0E0E)],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
                       ),
-                    ),
-                    child: Column(
-                      children: [
-                        // Avatar avec bouton de modification
-                        Stack(
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white, width: 4),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.3),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 5),
-                                  ),
-                                ],
+                      child: Column(
+                        children: [
+                          // Avatar avec bouton de modification
+                          Stack(
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white, width: 4),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.3),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 5),
+                                    ),
+                                  ],
+                                ),
+                                child: CircleAvatar(
+                                  radius: 60,
+                                  backgroundColor: Colors.white,
+                                  backgroundImage: _avatarUrl != null
+                                      ? NetworkImage(_avatarUrl!)
+                                      : null,
+                                  child: _avatarUrl == null
+                                      ? const Icon(
+                                          Icons.person,
+                                          size: 60,
+                                          color: Colors.grey,
+                                        )
+                                      : null,
+                                ),
                               ),
-                              child: CircleAvatar(
-                                radius: 60,
-                                backgroundColor: Colors.white,
-                                backgroundImage: _avatarUrl != null
-                                    ? NetworkImage(_avatarUrl!)
-                                    : null,
-                                child: _avatarUrl == null
-                                    ? const Icon(
-                                        Icons.person,
-                                        size: 60,
-                                        color: Colors.grey,
-                                      )
-                                    : null,
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 0,
-                              right: 0,
-                              child: Material(
-                                color: Colors.white,
-                                shape: const CircleBorder(),
-                                elevation: 4,
-                                child: InkWell(
-                                  onTap: _isUploading ? null : _pickAndUploadAvatar,
-                                  customBorder: const CircleBorder(),
-                                  child: Container(
-                                    padding: const EdgeInsets.all(8),
-                                    child: _isUploading
-                                        ? const SizedBox(
-                                            width: 20,
-                                            height: 20,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
+                              Positioned(
+                                bottom: 0,
+                                right: 0,
+                                child: Material(
+                                  color: Colors.white,
+                                  shape: const CircleBorder(),
+                                  elevation: 4,
+                                  child: InkWell(
+                                    onTap: _isUploading ? null : _pickAndUploadAvatar,
+                                    customBorder: const CircleBorder(),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(8),
+                                      child: _isUploading
+                                          ? const SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Color(0xFF7B1B1B),
+                                              ),
+                                            )
+                                          : const Icon(
+                                              Icons.camera_alt,
+                                              size: 20,
                                               color: Color(0xFF7B1B1B),
                                             ),
-                                          )
-                                        : const Icon(
-                                            Icons.camera_alt,
-                                            size: 20,
-                                            color: Color(0xFF7B1B1B),
-                                          ),
+                                    ),
                                   ),
                                 ),
                               ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          // Nom complet
+                          Text(
+                            _userData?['displayName'] ?? user?.displayName ?? 'Utilisateur',
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        // Nom complet
-                        Text(
-                          _userData?['displayName'] ?? user?.displayName ?? 'Utilisateur',
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        // Email
-                        Text(
-                          user?.email ?? '',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white.withOpacity(0.8),
+                          const SizedBox(height: 4),
+                          // Email
+                          Text(
+                            user?.email ?? '',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.white.withOpacity(0.8),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  
-                  const SizedBox(height: 24),
-                  
-                  // Section Informations personnelles
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Informations personnelles',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF2C3E50),
+                    
+                    const SizedBox(height: 24),
+                    
+                    // Section Informations personnelles
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Informations personnelles',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF2C3E50),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        
-                        _buildInfoCard(
-                          icon: Icons.person,
-                          label: 'Prénom',
-                          value: _userData?['firstName'] ?? '-',
-                        ),
-                        _buildInfoCard(
-                          icon: Icons.person_outline,
-                          label: 'Nom',
-                          value: _userData?['lastName'] ?? '-',
-                        ),
-                        _buildInfoCard(
-                          icon: Icons.phone,
-                          label: 'Téléphone',
-                          value: _userData?['phone'] ?? '-',
-                        ),
-                        _buildInfoCard(
-                          icon: Icons.cake,
-                          label: 'Âge',
-                          value: '${_userData?['age'] ?? 0} ans',
-                        ),
-                        _buildInfoCard(
-                          icon: Icons.calendar_today,
-                          label: 'Membre depuis',
-                          value: _formatDate(_userData?['createdAt']),
-                        ),
-                        
-                        const SizedBox(height: 40),
-                      ],
+                          const SizedBox(height: 16),
+                          
+                          _buildInfoCard(
+                            icon: Icons.person,
+                            label: 'Prénom',
+                            value: _userData?['firstName'] ?? '-',
+                          ),
+                          _buildInfoCard(
+                            icon: Icons.person_outline,
+                            label: 'Nom',
+                            value: _userData?['lastName'] ?? '-',
+                          ),
+                          _buildInfoCard(
+                            icon: Icons.phone,
+                            label: 'Téléphone',
+                            value: _userData?['phone'] ?? '-',
+                          ),
+                          _buildInfoCard(
+                            icon: Icons.cake,
+                            label: 'Âge',
+                            value: '${_userData?['age'] ?? 0} ans',
+                          ),
+                          _buildInfoCard(
+                            icon: Icons.calendar_today,
+                            label: 'Membre depuis',
+                            value: _formatDate(_userData?['createdAt']),
+                          ),
+                          
+                          const SizedBox(height: 40),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
     );
@@ -301,7 +344,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
       ),
       child: Row(
         children: [
-          // Icône avec fond coloré
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
@@ -311,7 +353,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
             child: Icon(icon, color: const Color(0xFF7B1B1B), size: 24),
           ),
           const SizedBox(width: 16),
-          // Label et valeur
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
