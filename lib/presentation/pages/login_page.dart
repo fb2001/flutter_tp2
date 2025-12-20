@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:tp2_flutter/l10n/app_localizations.dart';
 import 'RegisterPage.dart';
-
+import 'package:tp2_flutter/data/services/analytics_service.dart';
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -16,6 +16,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  final AnalyticsService _analyticsService = AnalyticsService(); 
   bool _obscurePassword = true;
   bool _isLoading = false;
   late AnimationController _animationController;
@@ -35,6 +36,10 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
     );
     _animationController.forward();
+    _analyticsService.logScreenView(
+    screenName: 'LoginPage', 
+    screenClass: 'Login',   
+  );
   }
 
   @override
@@ -57,13 +62,13 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-
-      print('✅ Connexion réussie ! AuthWrapper va rediriger automatiquement');
+      await _analyticsService.logLogin(method: 'email');
+      print(' Connexion réussie ! AuthWrapper va rediriger automatiquement');
       
       // ✅ Pas de navigation manuelle - AuthWrapper gère automatiquement
       
     } on FirebaseAuthException catch (e) {
-      print('❌ Erreur de connexion: ${e.code}');
+      print(' Erreur de connexion: ${e.code}');
       
       String errorMessage;
       final l10n = AppLocalizations.of(context)!;
@@ -105,7 +110,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
         );
       }
     } catch (e) {
-      print('❌ Exception générale: $e');
+      print(' Exception générale: $e');
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -127,12 +132,12 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     setState(() => _isLoading = true);
 
     try {
-      print('🔵 Connexion Google...');
+      print(' Connexion Google...');
       
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
 
       if (googleUser == null) {
-        print('⚠️ Connexion Google annulée');
+        print(' Connexion Google annulée');
         setState(() => _isLoading = false);
         return;
       }
@@ -151,7 +156,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
         print('🔵 Nouvel utilisateur Google - Création du profil Firestore');
         await _createUserProfile(userCredential.user!);
       }
-
+      await _analyticsService.logLogin(method: 'google');
       print('✅ Connexion Google réussie !');
       
       // ✅ Pas de navigation manuelle - AuthWrapper gère automatiquement

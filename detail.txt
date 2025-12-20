@@ -407,3 +407,13 @@ Firebase Flutter Setup
 FlutterFire Documentation
 ImagePicker Package
 Audioplayers Package
+
+
+
+analytics :
+debug mode : 
+# Activer le debug
+adb shell setprop debug.firebase.analytics.app com.example.tp2_flutter
+
+# Pour désactiver plus tard
+adb shell setprop debug.firebase.analytics.app .none.

@@ -6,6 +6,8 @@ import '../../data/services/quiz_service.dart';
 import '../themes/app_theme.dart';
 import 'quizz_page.dart';
 import 'add_theme_page.dart';
+import '../../data/services/analytics_service.dart';
+
 class ThemeSelectionPage extends StatefulWidget {
   const ThemeSelectionPage({super.key});
 
@@ -15,12 +17,17 @@ class ThemeSelectionPage extends StatefulWidget {
 
 class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
   final ThemeService _themeService = ThemeService();
+  final AnalyticsService _analyticsService = AnalyticsService();
   List<QuizTheme> _themes = [];
   bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
+    _analyticsService.logScreenView(
+      screenName: 'ThemeSelectionPage',
+      screenClass: 'ThemeSelection',
+    );
     _loadThemes();
   }
 
@@ -204,7 +211,16 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
-        onTap: () => _navigateToQuiz(theme),
+        
+        onTap: () {
+  _analyticsService.logThemeSelected(
+    themeId: theme.id,
+    themeName: theme.name,
+  );
+
+  _navigateToQuiz(theme);
+},
+
         borderRadius: BorderRadius.circular(16),
         child: Container(
           decoration: BoxDecoration(

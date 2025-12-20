@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../data/services/storage_service.dart';
 import '../../data/services/user_service.dart';
+import '../../data/services/analytics_service.dart';
 
 class UserProfilePage extends StatefulWidget {
   const UserProfilePage({super.key});
@@ -17,6 +18,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
   final StorageService _storageService = StorageService();
   final UserService _userService = UserService();
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  final AnalyticsService _analyticsService = AnalyticsService();
   
   bool _isUploading = false;
   String? _avatarUrl;
@@ -25,6 +27,10 @@ class _UserProfilePageState extends State<UserProfilePage> {
   @override
   void initState() {
     super.initState();
+    _analyticsService.logScreenView(
+    screenName: 'UserProfilePage',
+    screenClass: 'UserProfile',    
+  );
     _loadUserData();
   }
 
@@ -98,7 +104,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
         if (success) {
           setState(() => _avatarUrl = downloadUrl);
           print(' Avatar mis à jour avec succès');
-
+          await _analyticsService.logAvatarUploaded();
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(

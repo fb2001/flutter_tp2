@@ -6,6 +6,7 @@ import '../../data/models/question.dart';
 import '../../data/services/theme_service.dart';
 import '../../data/services/quiz_service.dart';
 import '../../data/services/storage_service.dart';
+import '../../data/services/analytics_service.dart';
 
 class AddQuestionPage extends StatefulWidget {
   final String? themeId;
@@ -27,21 +28,25 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
   List<QuizTheme> _themes = [];
   bool _themeIsLocked = false;
   
-  // ✨ NOUVEAU : Gestion de l'image
+  //  Gestion de l'image
   File? _selectedImage;
   final ImagePicker _imagePicker = ImagePicker();
 
   final ThemeService _themeService = ThemeService();
   final StorageService _storageService = StorageService();
+  final AnalyticsService _analyticsService = AnalyticsService();
 
   @override
   void initState() {
     super.initState();
-    
+    _analyticsService.logScreenView(
+    screenName: 'AddQuestionPage', 
+    screenClass: 'AddQuestion',    
+  );
     if (widget.themeId != null && widget.themeId!.isNotEmpty) {
       _selectedThemeId = widget.themeId;
       _themeIsLocked = true;
-      print('✅ Thématique verrouillée: ${widget.themeId}');
+      print('Thématique verrouillée: ${widget.themeId}');
     }
     
     _loadThemes();
@@ -57,18 +62,18 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
         if (_themeIsLocked && _selectedThemeId != null) {
           final themeExists = themes.any((t) => t.id == _selectedThemeId);
           if (!themeExists) {
-            print('❌ ERREUR: Thématique $_selectedThemeId introuvable!');
+            print(' ERREUR: Thématique $_selectedThemeId introuvable!');
             _showError('Thématique introuvable');
             Navigator.of(context).pop();
           }
         }
       }
     } catch (e) {
-      print('❌ Erreur chargement thématiques: $e');
+      print(' Erreur chargement thématiques: $e');
     }
   }
 
-  /// ✨ NOUVEAU : Sélectionner une image depuis la galerie
+  /// Sélectionner une image depuis la galerie
   Future<void> _pickImage() async {
     try {
       final pickedFile = await _imagePicker.pickImage(
@@ -82,15 +87,15 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
         setState(() {
           _selectedImage = File(pickedFile.path);
         });
-        print('✅ Image sélectionnée: ${pickedFile.path}');
+        print(' Image sélectionnée: ${pickedFile.path}');
       }
     } catch (e) {
-      print('❌ Erreur sélection image: $e');
+      print(' Erreur sélection image: $e');
       _showError('Erreur lors de la sélection de l\'image');
     }
   }
 
-  /// ✨ NOUVEAU : Retirer l'image sélectionnée
+  /// Retirer l'image sélectionnée
   void _removeImage() {
     setState(() {
       _selectedImage = null;
@@ -127,15 +132,13 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
     setState(() => _isLoading = true);
 
     try {
-      print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      print('📝 AJOUT DE QUESTION');
-      print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      print(' AJOUT DE QUESTION');
       
       String? imageUrl;
       
-      // ✨ NOUVEAU : Upload de l'image si sélectionnée
+      // Upload de l'image si sélectionnée
       if (_selectedImage != null) {
-        print('📤 Upload de l\'image en cours...');
+        print(' Upload de l\'image en cours...');
         
         // Générer un ID temporaire pour la question
         final tempQuestionId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -149,7 +152,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
           throw Exception('Échec de l\'upload de l\'image');
         }
         
-        print('✅ Image uploadée: $imageUrl');
+        print('Image uploadée: $imageUrl');
       }
       
       final question = Question(
@@ -165,13 +168,16 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       final questionId = await QuizService().addQuestion(question);
       
       if (questionId != null) {
-        print('✅ Question créée et compteur mis à jour automatiquement');
-        print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        
+        print(' Question créée et compteur mis à jour automatiquement');
+        await _analyticsService.logQuestionAdded(
+      themeId: _selectedThemeId!,
+      themeName: _themes.firstWhere((t) => t.id == _selectedThemeId).name,
+      hasImage: imageUrl != null,
+    );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('✅ Question ajoutée avec succès !'),
+              content: Text(' Question ajoutée avec succès !'),
               backgroundColor: Colors.green,
               behavior: SnackBarBehavior.floating,
               duration: Duration(seconds: 2),
@@ -182,7 +188,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
         }
       }
     } catch (e) {
-      print('❌ ERREUR lors de l\'ajout: $e');
+      print(' ERREUR lors de l\'ajout: $e');
       _showError('Erreur: $e');
     } finally {
       if (mounted) {

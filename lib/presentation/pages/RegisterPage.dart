@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:tp2_flutter/l10n/app_localizations.dart';
+import 'package:tp2_flutter/data/services/analytics_service.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -19,7 +20,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   final _ageController = TextEditingController();
-
+  final AnalyticsService _analyticsService = AnalyticsService();
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isLoading = false;
@@ -38,7 +39,14 @@ class _RegisterPageState extends State<RegisterPage> {
     _ageController.dispose();
     super.dispose();
   }
-
+  @override
+void initState() {
+  super.initState();
+  _analyticsService.logScreenView(
+    screenName: 'RegisterPage',
+    screenClass: 'Register',
+  );
+}
   Future<void> _handleRegister() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -46,7 +54,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
     try {
       // 1️⃣ Créer l'utilisateur dans Firebase Auth
-      print('🔵 Création du compte Firebase Auth...');
+      print(' Création du compte Firebase Auth...');
       final UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
@@ -57,7 +65,7 @@ class _RegisterPageState extends State<RegisterPage> {
         throw Exception('User creation failed');
       }
 
-      print('✅ Compte créé avec UID: ${user.uid}');
+      print(' Compte créé avec UID: ${user.uid}');
 
       // 2️⃣ Mettre à jour le displayName
       final fullName = '${_firstNameController.text.trim()} ${_lastNameController.text.trim()}';
@@ -92,7 +100,7 @@ class _RegisterPageState extends State<RegisterPage> {
           duration: const Duration(seconds: 2),
         ),
       );
-
+      await _analyticsService.logSignUp(method: 'email');
       print('✅ Inscription réussie ! AuthWrapper va rediriger automatiquement');
 
       // ✅ Pas de navigation manuelle - AuthWrapper gère automatiquement

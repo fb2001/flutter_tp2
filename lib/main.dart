@@ -6,6 +6,7 @@ import 'package:tp2_flutter/presentation/pages/quizz_page.dart';
 import 'package:tp2_flutter/presentation/themes/app_theme.dart';
 import 'package:tp2_flutter/l10n/app_localizations.dart';
 import 'package:tp2_flutter/presentation/pages/theme_selection_page.dart';
+import 'package:tp2_flutter/data/services/analytics_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,7 +14,8 @@ Future<void> main() async {
   print(' Initialisation de Firebase...');
   await Firebase.initializeApp();
   print(' Firebase initialisé');
-  
+  final analyticsService = AnalyticsService();
+  await analyticsService.enableAnalytics();
   runApp(const MyApp());
 }
 
@@ -22,6 +24,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final analyticsService = AnalyticsService();
     return MaterialApp(
       title: 'Flutter Quiz',
       theme: AppTheme.lightTheme,
@@ -29,6 +32,9 @@ class MyApp extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
+      navigatorObservers: [
+        analyticsService.getAnalyticsObserver(),
+      ],
     );
   }
 }
@@ -42,7 +48,7 @@ class AuthWrapper extends StatelessWidget {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          print('⏳ Vérification de l\'authentification...');
+          print(' Vérification de l\'authentification...');
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
@@ -50,6 +56,8 @@ class AuthWrapper extends StatelessWidget {
 
         if (snapshot.hasData) {
           print(' Utilisateur connecté: ${snapshot.data?.email}');
+          final analyticsService = AnalyticsService();
+          analyticsService.setUserId(snapshot.data!.uid);
           //return const QuizzPage(title: 'Quiz');
           return ThemeSelectionPage();
         }

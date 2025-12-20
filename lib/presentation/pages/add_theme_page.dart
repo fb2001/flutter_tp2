@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../data/models/theme.dart';
 import '../../data/services/theme_service.dart';
 import '../themes/app_theme.dart';
+import '../../data/services/analytics_service.dart';
 
 class AddThemePage extends StatefulWidget {
   const AddThemePage({super.key});
@@ -15,6 +16,8 @@ class _AddThemePageState extends State<AddThemePage> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _iconPathController = TextEditingController();
+  final AnalyticsService _analyticsService = AnalyticsService(); 
+
   
   final ThemeService _themeService = ThemeService();
   bool _isLoading = false;
@@ -27,13 +30,22 @@ class _AddThemePageState extends State<AddThemePage> {
     super.dispose();
   }
 
+  @override
+void initState() {
+  super.initState();
+  _analyticsService.logScreenView(
+    screenName: 'AddThemePage', 
+    screenClass: 'AddTheme',    
+  );
+}
+
   Future<void> _addTheme() async {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
 
     try {
-      print('📝 Ajout de la thématique...');
+      print(' Ajout de la thématique...');
       
       final theme = QuizTheme(
         id: '', // Sera généré par Firestore
@@ -49,7 +61,8 @@ class _AddThemePageState extends State<AddThemePage> {
       final themeId = await _themeService.addTheme(theme);
 
       if (themeId != null) {
-        print('✅ Thématique ajoutée avec ID: $themeId');
+        await _analyticsService.logThemeCreated(themeName: theme.name);
+        print(' Thématique ajoutée avec ID: $themeId');
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

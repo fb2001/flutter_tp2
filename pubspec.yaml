@@ -46,6 +46,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
+  firebase_analytics_web: ^0.5.10+3
 
 dev_dependencies:
   flutter_test:

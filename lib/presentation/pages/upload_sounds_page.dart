@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../data/services/Storage_Service.dart';
+import '../../data/services/analytics_service.dart';
 
 class UploadSoundsPage extends StatefulWidget {
   const UploadSoundsPage({super.key});
@@ -12,6 +13,7 @@ class UploadSoundsPage extends StatefulWidget {
 
 class _UploadSoundsPageState extends State<UploadSoundsPage> {
   final StorageService _storageService = StorageService();
+  final AnalyticsService _analyticsService = AnalyticsService();
   
   bool _isUploadingVictory = false;
   bool _isUploadingDefeat = false;
@@ -21,6 +23,10 @@ class _UploadSoundsPageState extends State<UploadSoundsPage> {
   @override
   void initState() {
     super.initState();
+    _analyticsService.logScreenView(
+    screenName: 'UploadSoundsPage', 
+    screenClass: 'UploadSounds',    
+  );
     _loadSounds();
   }
 
@@ -55,7 +61,7 @@ class _UploadSoundsPageState extends State<UploadSoundsPage> {
         }
       });
 
-      print('📤 Upload du son ${isVictory ? "victoire" : "défaite"}...');
+      print(' Upload du son ${isVictory ? "victoire" : "défaite"}...');
 
       final file = File(result.files.single.path!);
       final soundName = isVictory ? 'victory.wav' : 'defeat.wav';
@@ -63,6 +69,9 @@ class _UploadSoundsPageState extends State<UploadSoundsPage> {
       final downloadUrl = await _storageService.uploadSound(soundName, file);
 
       if (downloadUrl != null) {
+        await _analyticsService.logSoundUploaded(
+      soundType: isVictory ? 'victory' : 'defeat',
+    );
         setState(() {
           if (isVictory) {
             _victoryUrl = downloadUrl;
@@ -71,7 +80,7 @@ class _UploadSoundsPageState extends State<UploadSoundsPage> {
           }
         });
 
-        print('✅ Son uploadé avec succès');
+        print(' Son uploadé avec succès');
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -86,7 +95,7 @@ class _UploadSoundsPageState extends State<UploadSoundsPage> {
         throw Exception('Échec de l\'upload');
       }
     } catch (e) {
-      print('❌ Erreur upload son: $e');
+      print(' Erreur upload son: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

@@ -9,6 +9,7 @@ import '../themes/app_theme.dart';
 import 'add_question_page.dart';
 import 'user_profile_page.dart';
 import 'upload_sounds_page.dart';
+import '../../data/services/analytics_service.dart';
 
 class QuizzPage extends StatefulWidget {
   final String title;
@@ -28,7 +29,8 @@ class _QuizzPageState extends State<QuizzPage> {
   final QuizService _quizService = QuizService();
   final StorageService _storageService = StorageService();
   final AudioPlayer _audioPlayer = AudioPlayer();
-  
+  final AnalyticsService _analyticsService = AnalyticsService(); 
+  DateTime? _quizStartTime;
   List<Question> _questions = [];
   int _currentIndex = 0;
   int _score = 0;
@@ -41,6 +43,11 @@ class _QuizzPageState extends State<QuizzPage> {
   void initState() {
     super.initState();
     print('🎮 QuizzPage initialisée pour thème: ${widget.themeId ?? "tous"}');
+
+    _analyticsService.logScreenView(
+    screenName: 'QuizzPage',
+    screenClass: 'Quiz - ${widget.title}',
+  );
     _loadQuestions();
     _loadSounds();
   }
@@ -64,7 +71,15 @@ class _QuizzPageState extends State<QuizzPage> {
         setState(() {
           _questions = questions;
           _isLoading = false;
+          _quizStartTime = DateTime.now();
         });
+        if (questions.isNotEmpty) {
+        await _analyticsService.logQuizStarted(
+          themeId: widget.themeId ?? 'all',
+          themeName: widget.title,
+          questionCount: questions.length,
+        );
+      }
         print(' ${_questions.length} questions chargées');
       }
     } catch (e) {
@@ -112,7 +127,16 @@ class _QuizzPageState extends State<QuizzPage> {
     if (_isFinished || _questions.isEmpty) return;
 
     final isCorrect = _questions[_currentIndex].answer == choice;
-    
+    final currentQuestion = _questions[_currentIndex];
+
+    _analyticsService.logQuestionAnswered(
+        questionId: currentQuestion.id,
+        isCorrect: isCorrect,
+        questionNumber: _currentIndex + 1,
+        themeId: widget.themeId ?? 'all',
+      );
+
+
     if (isCorrect) {
       setState(() => _score++);
       print(' Bonne réponse! Score: $_score');
@@ -127,6 +151,21 @@ class _QuizzPageState extends State<QuizzPage> {
       print('🏁 Quiz terminé! Score final: $_score/${_questions.length}');
       
       final percent = (_score / _questions.length) * 100;
+
+      final duration = _quizStartTime != null 
+        ? DateTime.now().difference(_quizStartTime!)
+        : Duration.zero;
+    
+    _analyticsService.logQuizCompleted(
+      themeId: widget.themeId ?? 'all',
+      themeName: widget.title,
+      score: _score,
+      totalQuestions: _questions.length,
+      percentage: percent,
+      duration: duration,
+    );
+
+
       _playSound(percent >= 50);
     }
   }
@@ -163,6 +202,10 @@ class _QuizzPageState extends State<QuizzPage> {
 
     if (confirm == true) {
       print('👋 Déconnexion...');
+
+      await _analyticsService.clearUserId();
+
+
       await FirebaseAuth.instance.signOut();
       
       if (mounted) {
