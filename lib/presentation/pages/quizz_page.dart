@@ -4,7 +4,7 @@ import 'package:audioplayers/audioplayers.dart';
 import '../../data/models/question.dart';
 import '../../data/services/quiz_service.dart';
 import '../../data/services/storage_service.dart';
-import '../widgets/question_widget.dart'; // ✅ Import du nouveau widget
+import '../widgets/question_widget.dart';
 import '../themes/app_theme.dart';
 import 'add_question_page.dart';
 import 'user_profile_page.dart';
@@ -14,11 +14,17 @@ import '../../data/services/analytics_service.dart';
 class QuizzPage extends StatefulWidget {
   final String title;
   final String? themeId;
+  final bool isShootMode;
+  final int? maxQuestions;
+  final QuestionDifficulty? difficulty;
   
   const QuizzPage({
     super.key, 
     required this.title,
     this.themeId,
+    this.isShootMode = false,
+    this.maxQuestions,
+    this.difficulty,
   });
   
   @override
@@ -29,7 +35,7 @@ class _QuizzPageState extends State<QuizzPage> {
   final QuizService _quizService = QuizService();
   final StorageService _storageService = StorageService();
   final AudioPlayer _audioPlayer = AudioPlayer();
-  final AnalyticsService _analyticsService = AnalyticsService(); 
+  final AnalyticsService _analyticsService = AnalyticsService();
   DateTime? _quizStartTime;
   List<Question> _questions = [];
   int _currentIndex = 0;
@@ -45,9 +51,9 @@ class _QuizzPageState extends State<QuizzPage> {
     print('🎮 QuizzPage initialisée pour thème: ${widget.themeId ?? "tous"}');
 
     _analyticsService.logScreenView(
-    screenName: 'QuizzPage',
-    screenClass: 'Quiz - ${widget.title}',
-  );
+      screenName: 'QuizzPage',
+      screenClass: 'Quiz - ${widget.title}',
+    );
     _loadQuestions();
     _loadSounds();
   }
@@ -59,27 +65,57 @@ class _QuizzPageState extends State<QuizzPage> {
   }
 
   Future<void> _loadQuestions() async {
-    print(' Début du chargement des questions...');
+    print('📋 Début du chargement des questions...');
     setState(() => _isLoading = true);
     
     try {
-      final questions = widget.themeId != null 
-          ? await _quizService.getQuestionsByTheme(widget.themeId!)
-          : await _quizService.getQuestions();
+      List<Question> questions;
       
+      if (widget.themeId != null) {
+        // Charger questions par thème avec difficulté optionnelle
+        questions = await _quizService.getQuestionsByTheme(
+          widget.themeId!,
+          difficulty: widget.difficulty,
+          maxQuestions: widget.maxQuestions,
+        );
+      } else {
+        // Charger toutes les questions
+        questions = await _quizService.getQuestions();
+        
+        if (widget.isShootMode && widget.maxQuestions != null) {
+          questions.shuffle();
+          questions = questions.take(widget.maxQuestions!).toList();
+        }
+      }
+
       if (mounted) {
         setState(() {
           _questions = questions;
           _isLoading = false;
           _quizStartTime = DateTime.now();
         });
+        
         if (questions.isNotEmpty) {
-        await _analyticsService.logQuizStarted(
-          themeId: widget.themeId ?? 'all',
-          themeName: widget.title,
-          questionCount: questions.length,
-        );
-      }
+          await _analyticsService.logQuizStarted(
+            themeId: widget.themeId ?? 'all',
+            themeName: widget.title,
+            questionCount: questions.length,
+          );
+        }
+        
+        if (widget.isShootMode) {
+          await _analyticsService.logEvent(
+            name: 'shoot_mode_quiz_started',
+            parameters: {
+              'theme_id': widget.themeId ?? 'all',
+              'theme_name': widget.title,
+              'question_count': questions.length,
+              'difficulty': widget.difficulty?.name ?? 'mixed',
+              'timestamp': DateTime.now().toIso8601String(),
+            },
+          );
+        }
+        
         print(' ${_questions.length} questions chargées');
       }
     } catch (e) {
@@ -91,7 +127,7 @@ class _QuizzPageState extends State<QuizzPage> {
   }
 
   Future<void> _loadSounds() async {
-    print('🔊 Chargement des sons...');
+    print(' Chargement des sons...');
     
     final victory = await _storageService.getVictorySoundUrl();
     final defeat = await _storageService.getDefeatSoundUrl();
@@ -112,7 +148,7 @@ class _QuizzPageState extends State<QuizzPage> {
       final url = isVictory ? _victorySoundUrl : _defeatSoundUrl;
 
       if (url == null) {
-        print('⚠️ Aucun son disponible (${isVictory ? "victoire" : "défaite"})');
+        print(' Aucun son disponible (${isVictory ? "victoire" : "défaite"})');
         return;
       }
 
@@ -130,12 +166,11 @@ class _QuizzPageState extends State<QuizzPage> {
     final currentQuestion = _questions[_currentIndex];
 
     _analyticsService.logQuestionAnswered(
-        questionId: currentQuestion.id,
-        isCorrect: isCorrect,
-        questionNumber: _currentIndex + 1,
-        themeId: widget.themeId ?? 'all',
-      );
-
+      questionId: currentQuestion.id,
+      isCorrect: isCorrect,
+      questionNumber: _currentIndex + 1,
+      themeId: widget.themeId ?? 'all',
+    );
 
     if (isCorrect) {
       setState(() => _score++);
@@ -156,15 +191,14 @@ class _QuizzPageState extends State<QuizzPage> {
         ? DateTime.now().difference(_quizStartTime!)
         : Duration.zero;
     
-    _analyticsService.logQuizCompleted(
-      themeId: widget.themeId ?? 'all',
-      themeName: widget.title,
-      score: _score,
-      totalQuestions: _questions.length,
-      percentage: percent,
-      duration: duration,
-    );
-
+      _analyticsService.logQuizCompleted(
+        themeId: widget.themeId ?? 'all',
+        themeName: widget.title,
+        score: _score,
+        totalQuestions: _questions.length,
+        percentage: percent,
+        duration: duration,
+      );
 
       _playSound(percent >= 50);
     }
@@ -202,10 +236,7 @@ class _QuizzPageState extends State<QuizzPage> {
 
     if (confirm == true) {
       print('👋 Déconnexion...');
-
       await _analyticsService.clearUserId();
-
-
       await FirebaseAuth.instance.signOut();
       
       if (mounted) {
@@ -304,7 +335,6 @@ class _QuizzPageState extends State<QuizzPage> {
     );
   }
 
-  ///Utilise QuestionWidget au lieu de QuestionCard
   Widget _buildQuestionView() {
     final primary = Theme.of(context).colorScheme.primary;
     
@@ -322,9 +352,9 @@ class _QuizzPageState extends State<QuizzPage> {
         ),
         const SizedBox(height: 24),
         
-        // Image + Question + Boutons
+        // Question Widget
         QuestionWidget(
-          key: ValueKey(_questions[_currentIndex].id), // Force rebuild à chaque question
+          key: ValueKey(_questions[_currentIndex].id),
           question: _questions[_currentIndex],
           onAnswer: _answer,
         ),
@@ -359,6 +389,32 @@ class _QuizzPageState extends State<QuizzPage> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
+        if (widget.isShootMode)
+          Container(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF6A1B9A), Color(0xFF8E24AA)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.flash_on, color: Colors.white, size: 20),
+                SizedBox(width: 8),
+                Text(
+                  'MODE SHOOT',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
         Icon(
           isVictory ? Icons.emoji_events : Icons.sentiment_dissatisfied,
           size: 96,

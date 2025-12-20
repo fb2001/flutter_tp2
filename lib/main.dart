@@ -7,6 +7,7 @@ import 'package:tp2_flutter/presentation/themes/app_theme.dart';
 import 'package:tp2_flutter/l10n/app_localizations.dart';
 import 'package:tp2_flutter/presentation/pages/theme_selection_page.dart';
 import 'package:tp2_flutter/data/services/analytics_service.dart';
+import 'data/services/User_preferences_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -58,6 +59,8 @@ class AuthWrapper extends StatelessWidget {
           print(' Utilisateur connecté: ${snapshot.data?.email}');
           final analyticsService = AnalyticsService();
           analyticsService.setUserId(snapshot.data!.uid);
+          final prefsService = UserPreferencesService();
+          prefsService.syncAllPreferencesWithAnalytics();
           //return const QuizzPage(title: 'Quiz');
           return ThemeSelectionPage();
         }
