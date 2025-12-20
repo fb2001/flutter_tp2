@@ -70,7 +70,7 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
     if (_selectedThemeId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('⚠️ Veuillez sélectionner une thématique'),
+          content: Text(' Veuillez sélectionner une thématique'),
           backgroundColor: Colors.orange,
         ),
       );
@@ -124,7 +124,7 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('⚡ Configuration Mode SHOOT'),
+        title: const Text(' Configuration Mode SHOOT'),
         elevation: 0,
       ),
       body: _isLoading
@@ -168,7 +168,7 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '⚡ Mode SHOOT',
+                                    ' Mode SHOOT',
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 22,
@@ -274,7 +274,7 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
                         border: Border.all(color: Colors.orange[200]!),
                       ),
                       child: const Text(
-                        '⚠️ Aucune thématique disponible. Créez-en une d\'abord.',
+                        ' Aucune thématique disponible. Créez-en une d\'abord.',
                         style: TextStyle(color: Colors.orange),
                         textAlign: TextAlign.center,
                       ),

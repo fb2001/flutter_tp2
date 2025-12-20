@@ -67,13 +67,13 @@ void initState() {
 
       print(' Compte créé avec UID: ${user.uid}');
 
-      // 2️⃣ Mettre à jour le displayName
+      //  Mettre à jour le displayName
       final fullName = '${_firstNameController.text.trim()} ${_lastNameController.text.trim()}';
       await user.updateDisplayName(fullName);
-      print('✅ DisplayName mis à jour: $fullName');
+      print(' DisplayName mis à jour: $fullName');
 
-      // 3️⃣ Créer le document utilisateur dans Firestore
-      print('🔵 Création du document Firestore...');
+      // Créer le document utilisateur dans Firestore
+      print(' Création du document Firestore...');
       await _firestore.collection('users').doc(user.uid).set({
         'uid': user.uid,
         'email': _emailController.text.trim(),
@@ -87,7 +87,7 @@ void initState() {
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
 
-      print('✅ Document Firestore créé avec succès');
+      print(' Document Firestore créé avec succès');
 
       if (!mounted) return;
 
@@ -101,12 +101,12 @@ void initState() {
         ),
       );
       await _analyticsService.logSignUp(method: 'email');
-      print('✅ Inscription réussie ! AuthWrapper va rediriger automatiquement');
+      print(' Inscription réussie ! AuthWrapper va rediriger automatiquement');
 
-      // ✅ Pas de navigation manuelle - AuthWrapper gère automatiquement
+      //  Pas de navigation manuelle - AuthWrapper gère automatiquement
       
     } on FirebaseAuthException catch (e) {
-      print('❌ FirebaseAuthException: ${e.code} - ${e.message}');
+      print(' FirebaseAuthException: ${e.code} - ${e.message}');
       
       String errorMessage;
       final l10n = AppLocalizations.of(context)!;
@@ -142,7 +142,7 @@ void initState() {
         );
       }
     } on FirebaseException catch (e) {
-      print('❌ FirebaseException: ${e.code} - ${e.message}');
+      print(' FirebaseException: ${e.code} - ${e.message}');
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -155,7 +155,7 @@ void initState() {
         );
       }
     } catch (e) {
-      print('❌ Exception générale: $e');
+      print(' Exception générale: $e');
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

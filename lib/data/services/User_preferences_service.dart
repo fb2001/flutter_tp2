@@ -205,7 +205,7 @@ class UserPreferencesService {
       },
     );
     
-    print('⚡ Mode SHOOT lancé: $themeName ($questionCount questions, ${difficulty.displayName})');
+    print(' Mode SHOOT lancé: $themeName ($questionCount questions, ${difficulty.displayName})');
   }
 
   //  Effacer les préférences et Analytics

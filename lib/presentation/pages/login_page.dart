@@ -65,7 +65,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       await _analyticsService.logLogin(method: 'email');
       print(' Connexion réussie ! AuthWrapper va rediriger automatiquement');
       
-      // ✅ Pas de navigation manuelle - AuthWrapper gère automatiquement
+      //  Pas de navigation manuelle - AuthWrapper gère automatiquement
       
     } on FirebaseAuthException catch (e) {
       print(' Erreur de connexion: ${e.code}');
@@ -153,16 +153,16 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
 
       // Créer/Mettre à jour le profil Firestore si nouvel utilisateur
       if (userCredential.additionalUserInfo?.isNewUser ?? false) {
-        print('🔵 Nouvel utilisateur Google - Création du profil Firestore');
+        print(' Nouvel utilisateur Google - Création du profil Firestore');
         await _createUserProfile(userCredential.user!);
       }
       await _analyticsService.logLogin(method: 'google');
-      print('✅ Connexion Google réussie !');
+      print(' Connexion Google réussie !');
       
-      // ✅ Pas de navigation manuelle - AuthWrapper gère automatiquement
+      //  Pas de navigation manuelle - AuthWrapper gère automatiquement
       
     } catch (e) {
-      print('❌ Erreur Google Sign-In: $e');
+      print(' Erreur Google Sign-In: $e');
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -198,9 +198,9 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
       
-      print('✅ Profil Firestore créé pour ${user.email}');
+      print(' Profil Firestore créé pour ${user.email}');
     } catch (e) {
-      print('⚠️ Erreur création profil Firestore: $e');
+      print(' Erreur création profil Firestore: $e');
     }
   }
 

@@ -7,12 +7,12 @@ class AnalyticsService {
 
   final FirebaseAnalytics _analytics = FirebaseAnalytics.instance;
 
-  /// Obtenir l'observer pour la navigation
+  // Obtenir l'observer pour la navigation
   FirebaseAnalyticsObserver getAnalyticsObserver() {
     return FirebaseAnalyticsObserver(analytics: _analytics);
   }
 
-  ///     Écran visité - CORRIGÉ avec meilleur logging
+  //     Écran visité - CORRIGÉ avec meilleur logging
   Future<void> logScreenView({
     required String screenName,
     String? screenClass,
@@ -43,7 +43,7 @@ class AnalyticsService {
     }
   }
 
-  /// 🧹 Nettoyer les chaînes de caractères encodés
+  // 🧹 Nettoyer les chaînes de caractères encodés
   String _cleanString(String input) {
     return input
         .replaceAll('Ã©', 'e')
@@ -58,7 +58,7 @@ class AnalyticsService {
         .trim();
   }
 
-  /// Connexion utilisateur
+  // Connexion utilisateur
   Future<void> logLogin({required String method}) async {
     try {
       await _analytics.logLogin(loginMethod: method);
@@ -68,7 +68,7 @@ class AnalyticsService {
     }
   }
 
-  /// Inscription utilisateur
+  // Inscription utilisateur
   Future<void> logSignUp({required String method}) async {
     try {
       await _analytics.logSignUp(signUpMethod: method);
@@ -78,7 +78,7 @@ class AnalyticsService {
     }
   }
 
-  /// Quiz démarré
+  // Quiz démarré
   Future<void> logQuizStarted({
     required String themeId,
     required String themeName,
@@ -100,7 +100,7 @@ class AnalyticsService {
     }
   }
 
-  /// Quiz terminé avec score
+  // Quiz terminé avec score
   Future<void> logQuizCompleted({
     required String themeId,
     required String themeName,
@@ -129,7 +129,7 @@ class AnalyticsService {
     }
   }
 
-  /// Réponse à une question
+  // Réponse à une question
   Future<void> logQuestionAnswered({
     required String questionId,
     required bool isCorrect,
@@ -153,7 +153,7 @@ class AnalyticsService {
     }
   }
 
-  /// Question ajoutée
+  // Question ajoutée
   Future<void> logQuestionAdded({
     required String themeId,
     required String themeName,
@@ -175,7 +175,7 @@ class AnalyticsService {
     }
   }
 
-  /// Thème créé
+  // Thème créé
   Future<void> logThemeCreated({
     required String themeName,
   }) async {
@@ -193,7 +193,7 @@ class AnalyticsService {
     }
   }
 
-  /// Thème sélectionné
+  // Thème sélectionné
   Future<void> logThemeSelected({
     required String themeId,
     required String themeName,
@@ -213,7 +213,7 @@ class AnalyticsService {
     }
   }
 
-  /// Son uploadé
+  // Son uploadé
   Future<void> logSoundUploaded({
     required String soundType,
   }) async {
@@ -231,7 +231,7 @@ class AnalyticsService {
     }
   }
 
-  /// Avatar uploadé
+  // Avatar uploadé
   Future<void> logAvatarUploaded() async {
     try {
       await _analytics.logEvent(
@@ -246,7 +246,7 @@ class AnalyticsService {
     }
   }
 
-  ///     Activer la collecte analytics (IMPORTANT pour le debug)
+  //     Activer la collecte analytics (IMPORTANT pour le debug)
   Future<void> enableAnalytics() async {
     try {
       await _analytics.setAnalyticsCollectionEnabled(true);
@@ -256,7 +256,7 @@ class AnalyticsService {
     }
   }
 
-  ///     Log d'événement personnalisé
+  //     Log d'événement personnalisé
   Future<void> logEvent({
   required String name,
   Map<String, Object>? parameters,
@@ -275,7 +275,7 @@ class AnalyticsService {
 }
 
 
-  /// Définir l'ID utilisateur
+  // Définir l'ID utilisateur
   Future<void> setUserId(String userId) async {
     try {
       await _analytics.setUserId(id: userId);
@@ -285,7 +285,7 @@ class AnalyticsService {
     }
   }
 
-  /// Définir une propriété utilisateur
+  // Définir une propriété utilisateur
   Future<void> setUserProperty({
     required String name,
     required String value,
@@ -298,7 +298,7 @@ class AnalyticsService {
     }
   }
 
-  /// Effacer l'ID utilisateur (lors de la déconnexion)
+  // Effacer l'ID utilisateur (lors de la déconnexion)
   Future<void> clearUserId() async {
     try {
       await _analytics.setUserId(id: null);

@@ -81,7 +81,7 @@ void initState() {
         throw Exception('Échec de la création');
       }
     } catch (e) {
-      print('❌ Erreur ajout thématique: $e');
+      print(' Erreur ajout thématique: $e');
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

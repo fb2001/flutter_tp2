@@ -30,7 +30,7 @@ class ThemeService {
   // Ajouter un nouveau thème
   Future<String?> addTheme(QuizTheme theme) async {
     try {
-      print('📝 Ajout du thème: ${theme.name}');
+      print(' Ajout du thème: ${theme.name}');
       
       final docRef = await _firestore
           .collection(_collection)
@@ -97,7 +97,7 @@ class ThemeService {
 
   // Initialiser les thèmes par défaut (5 thèmes)
   Future<void> initializeDefaultThemes() async {
-    print('🔍 Vérification des thèmes existants...');
+    print(' Vérification des thèmes existants...');
 
     final existing = await _firestore.collection(_collection).limit(1).get();
     if (existing.docs.isNotEmpty) {
@@ -105,7 +105,7 @@ class ThemeService {
       return;
     }
 
-    print('🚀 Initialisation des thèmes par défaut...');
+    print(' Initialisation des thèmes par défaut...');
 
     final themes = [
       QuizTheme(

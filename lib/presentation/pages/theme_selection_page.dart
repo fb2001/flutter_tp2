@@ -56,14 +56,14 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
         });
       }
     } catch (e) {
-      print('❌ Erreur chargement thématiques: $e');
+      print(' Erreur chargement thématiques: $e');
       if (mounted) {
         setState(() => _isLoading = false);
       }
     }
   }
 
-  // ✅ Vérifier et charger la configuration SHOOT
+  //  Vérifier et charger la configuration SHOOT
   Future<void> _checkShootConfig() async {
     final config = await _prefsService.getShootConfig();
     if (mounted) {
@@ -77,10 +77,10 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
     }
   }
 
-  // ⚡ Lancer le mode SHOOT intelligent - CORRIGÉ COMPLET
+  //  Lancer le mode SHOOT intelligent - CORRIGÉ COMPLET
   Future<void> _launchShootMode() async {
     try {
-      // 1. ✅ RECHARGER la config SHOOT pour avoir les valeurs à jour
+      //  RECHARGER la config SHOOT pour avoir les valeurs à jour
       final config = await _prefsService.getShootConfig();
       final maxQuestions = config['maxQuestions'] as int;
       final difficulty = config['difficulty'] as QuestionDifficulty;
@@ -98,7 +98,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('❌ Aucune thématique disponible'),
+              content: Text('Aucune thématique disponible'),
               backgroundColor: Colors.orange,
             ),
           );
@@ -110,26 +110,26 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
         themeId = randomTheme.id;
         themeName = randomTheme.name;
 
-        print('🎲 SHOOT: Thème ALÉATOIRE: $themeName');
+        print(' SHOOT: Thème ALÉATOIRE: $themeName');
       } else {
-        // ✅ Utiliser le thème favori
+        //  Utiliser le thème favori
         themeId = config['themeId'] as String;
         themeName = config['themeName'] as String;
 
-        print('⭐ SHOOT: Thème FAVORI: $themeName');
+        print(' SHOOT: Thème FAVORI: $themeName');
       }
 
-      // 2. ✅ Compter les questions SANS filtrer par difficulté d'abord
+      //  Compter les questions SANS filtrer par difficulté d'abord
       // (pour éviter l'erreur d'index Firestore)
       final totalCount = await _quizService.countQuestions(themeId);
       
-      print('📊 Questions disponibles pour $themeName: $totalCount');
+      print(' Questions disponibles pour $themeName: $totalCount');
 
       if (totalCount == 0) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('❌ Aucune question disponible pour "$themeName"'),
+            content: Text(' Aucune question disponible pour "$themeName"'),
             backgroundColor: Colors.red,
             action: SnackBarAction(
               label: 'OK',
@@ -141,14 +141,14 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
         return;
       }
 
-      // 3. ✅ Limiter au nombre de questions disponibles
+      //   Limiter au nombre de questions disponibles
       actualQuestionCount = totalCount < maxQuestions ? totalCount : maxQuestions;
 
       if (actualQuestionCount < maxQuestions && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'ℹ️ Seulement $actualQuestionCount/$maxQuestions questions disponibles'
+              ' Seulement $actualQuestionCount/$maxQuestions questions disponibles'
             ),
             backgroundColor: Colors.orange,
             duration: const Duration(seconds: 2),
@@ -164,15 +164,15 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
         difficulty: difficulty,
       );
 
-      // 5. ✅ LANCER LE QUIZ avec la bonne difficulté
+      //  LANCER LE QUIZ avec la bonne difficulté
       if (!mounted) return;
       
-      print('🚀 Lancement du quiz: $actualQuestionCount questions, difficulté: ${difficulty.displayName}');
+      print(' Lancement du quiz: $actualQuestionCount questions, difficulté: ${difficulty.displayName}');
       
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => QuizzPage(
-            title: '⚡ SHOOT - $themeName',
+            title: ' SHOOT - $themeName',
             themeId: themeId,
             isShootMode: true,
             maxQuestions: actualQuestionCount,
@@ -181,11 +181,11 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
         ),
       );
     } catch (e) {
-      print('❌ Erreur lancement mode SHOOT: $e');
+      print(' Erreur lancement mode SHOOT: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('❌ Erreur: $e'),
+          content: Text(' Erreur: $e'),
           backgroundColor: Colors.red,
         ),
       );
@@ -241,7 +241,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
         if (success) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('✅ Thématique supprimée'),
+              content: Text(' Thématique supprimée'),
               backgroundColor: Colors.green,
             ),
           );
@@ -249,7 +249,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('❌ Erreur lors de la suppression'),
+              content: Text(' Erreur lors de la suppression'),
               backgroundColor: Colors.red,
             ),
           );
@@ -303,12 +303,12 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
               );
 
               if (result == true) {
-                // ✅ Recharger la config après modification
+                // Recharger la config après modification
                 await _checkShootConfig();
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('✅ Préférences SHOOT mises à jour !'),
+                      content: Text('Préférences SHOOT mises à jour !'),
                       backgroundColor: Colors.green,
                       duration: Duration(seconds: 2),
                     ),
@@ -426,7 +426,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        '⚡ MODE SHOOT',
+                        ' MODE SHOOT',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 24,

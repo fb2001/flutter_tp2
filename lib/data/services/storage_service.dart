@@ -4,7 +4,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 class StorageService {
   final FirebaseStorage _storage = FirebaseStorage.instance;
 
-  /// Upload avatar utilisateur
+  // Upload avatar utilisateur
   Future<String?> uploadAvatar(String userId, File imageFile) async {
     try {
       print('📤 Upload avatar pour user: $userId');
@@ -55,7 +55,7 @@ class StorageService {
     }
   }
 
-  ///  Supprimer image de question
+  //  Supprimer image de question
   Future<bool> deleteQuestionImage(String imageUrl) async {
     try {
       // Extraire le chemin depuis l'URL Firebase
@@ -70,7 +70,7 @@ class StorageService {
   }
 
 
-  /// Upload son (victoire/défaite)
+  // Upload son (victoire/défaite)
   Future<String?> uploadSound(String soundName, File audioFile) async {
     try {
       print(' Upload son: $soundName');
@@ -95,7 +95,7 @@ class StorageService {
     }
   }
 
-  /// Récupérer URL son victoire
+  // Récupérer URL son victoire
   Future<String?> getVictorySoundUrl() async {
     try {
       final ref = _storage.ref().child('sounds/victory.wav');
@@ -108,7 +108,7 @@ class StorageService {
     }
   }
 
-  /// Récupérer URL son défaite
+  // Récupérer URL son défaite
   Future<String?> getDefeatSoundUrl() async {
     try {
       final ref = _storage.ref().child('sounds/defeat.wav');
@@ -121,7 +121,7 @@ class StorageService {
     }
   }
 
-  /// Supprimer avatar
+  // Supprimer avatar
   Future<bool> deleteAvatar(String userId) async {
     try {
       final ref = _storage.ref().child('avatars/$userId.jpg');
@@ -134,7 +134,7 @@ class StorageService {
     }
   }
 
-  /// Récupérer l'URL de l'avatar d'un utilisateur
+  // Récupérer l'URL de l'avatar d'un utilisateur
   Future<String?> getAvatarUrl(String userId) async {
     try {
       final ref = _storage.ref().child('avatars/$userId.jpg');
@@ -146,7 +146,7 @@ class StorageService {
     }
   }
 
-  /// Vérifier si un fichier existe
+  // Vérifier si un fichier existe
   Future<bool> fileExists(String path) async {
     try {
       final ref = _storage.ref().child(path);

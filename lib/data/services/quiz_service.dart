@@ -39,7 +39,7 @@ class QuizService {
 
       // Si pas assez de questions avec la difficulté demandée, élargir la recherche
       if (questions.isEmpty && difficulty != null) {
-        print('⚠️ Aucune question trouvée pour la difficulté ${difficulty.name}, recherche élargie...');
+        print(' Aucune question trouvée pour la difficulté ${difficulty.name}, recherche élargie...');
         return getQuestionsByTheme(themeId, maxQuestions: maxQuestions);
       }
 

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../data/models/question.dart';
 import '../themes/app_theme.dart';
 
-/// ✅ StatefulWidget qui regroupe IMAGE + QUESTION + BOUTONS
+// StatefulWidget qui regroupe IMAGE + QUESTION + BOUTONS
 class QuestionWidget extends StatefulWidget {
   final Question question;
   final Function(bool) onAnswer;
@@ -71,25 +71,25 @@ class _QuestionWidgetState extends State<QuestionWidget>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // ✅ 1. IMAGE (optionnelle)
+          // IMAGE (optionnelle)
           if (widget.question.imagePath != null) ...[
             _buildImage(),
             const SizedBox(height: 20),
           ],
 
-          // ✅ 2. QUESTION
+          //   QUESTION
           _buildQuestionCard(),
 
           const SizedBox(height: 28),
 
-          // ✅ 3. BOUTONS VRAI/FAUX
+          //  BOUTONS VRAI/FAUX
           _buildAnswerButtons(),
         ],
       ),
     );
   }
 
-  /// Image avec support Firebase Storage et Assets
+  // Image avec support Firebase Storage et Assets
   Widget _buildImage() {
     return Container(
       height: 200,
@@ -169,7 +169,7 @@ class _QuestionWidgetState extends State<QuestionWidget>
     );
   }
 
-  /// Carte de la question avec design bordeaux
+  // Carte de la question avec design bordeaux
   Widget _buildQuestionCard() {
     return Container(
       width: double.infinity,
@@ -213,7 +213,7 @@ class _QuestionWidgetState extends State<QuestionWidget>
     );
   }
 
-  /// Boutons Vrai/Faux avec feedback visuel
+  // Boutons Vrai/Faux avec feedback visuel
   Widget _buildAnswerButtons() {
     return Row(
       children: [

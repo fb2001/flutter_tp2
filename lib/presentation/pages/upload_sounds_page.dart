@@ -49,7 +49,7 @@ class _UploadSoundsPageState extends State<UploadSoundsPage> {
       );
 
       if (result == null || result.files.isEmpty) {
-        print('⚠️ Aucun fichier sélectionné');
+        print(' Aucun fichier sélectionné');
         return;
       }
 
