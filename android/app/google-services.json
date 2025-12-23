@@ -37,6 +37,13 @@
             {
               "client_id": "91393335452-ol7eib97e6k7n874dajnaoljpbuai23p.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "91393335452-kknlgk7eoqk3qce9h7mdhn918dmh4jfb.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.tp2Flutter"
+              }
             }
           ]
         }

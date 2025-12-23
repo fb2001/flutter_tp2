@@ -521,3 +521,185 @@ shoot_favorite_theme_id (ID du thème)
 shoot_max_questions (nombre de questions)
 shoot_difficulty (difficulté)
 Thème favori utilisé automatiquement ✅
+
+
+ios : 
+
+fadelbenomar@MacBookAir flutter_tp2 % cd ios
+pod install
+cd ..
+
+[!] No `Podfile' found in the project directory.
+fadelbenomar@MacBookAir flutter_tp2 % pwd
+
+/Users/fadelbenomar/Desktop/tp3_flutter/flutter_tp2
+fadelbenomar@MacBookAir flutter_tp2 % rm -rf ios
+
+fadelbenomar@MacBookAir flutter_tp2 % flutter clean
+flutter pub get
+flutter create --platforms=ios .
+
+Deleting build...                                                    2ms
+Deleting .dart_tool...                                               0ms
+Deleting ephemeral...                                                1ms
+Deleting ephemeral...                                                1ms
+Deleting ephemeral...                                                2ms
+Deleting .flutter-plugins-dependencies...                            0ms
+Resolving dependencies... 
+Downloading packages... 
+  _flutterfire_internals 1.3.59 (1.3.65 available)
+  characters 1.4.0 (1.4.1 available)
+  cloud_firestore 5.6.12 (6.1.1 available)
+  cloud_firestore_platform_interface 6.6.12 (7.0.5 available)
+  cloud_firestore_web 4.4.12 (5.1.1 available)
+  file_picker 8.3.7 (10.3.7 available)
+  firebase_analytics 11.6.0 (12.1.0 available)
+  firebase_analytics_platform_interface 4.4.3 (5.0.5 available)
+  firebase_analytics_web 0.5.10+16 (0.6.1+1 available)
+  firebase_auth 5.7.0 (6.1.3 available)
+  firebase_auth_platform_interface 7.7.3 (8.1.5 available)
+  firebase_auth_web 5.15.3 (6.1.1 available)
+  firebase_core 3.15.2 (4.3.0 available)
+  firebase_core_web 2.24.1 (3.3.1 available)
+  firebase_storage 12.4.10 (13.0.5 available)
+  firebase_storage_platform_interface 5.2.10 (5.2.16 available)
+  firebase_storage_web 3.10.17 (3.11.1 available)
+  flutter_launcher_icons 0.13.1 (0.14.4 available)
+  google_sign_in 6.3.0 (7.2.0 available)
+  google_sign_in_android 6.2.1 (7.2.7 available)
+  google_sign_in_ios 5.9.0 (6.2.4 available)
+  google_sign_in_platform_interface 2.5.0 (3.1.0 available)
+  google_sign_in_web 0.12.4+4 (1.1.0 available)
+  image 4.6.0 (4.7.1 available)
+  matcher 0.12.17 (0.12.18 available)
+  material_color_utilities 0.11.1 (0.13.0 available)
+  test_api 0.7.7 (0.7.8 available)
+Got dependencies!
+27 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Developer identity "Apple Development: fadelbenomar3241@gmail.com (7A77AHNH6M)" selected for iOS code signing
+Recreating project ....
+  ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist (created)
+  ios/Runner.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings (created)
+  ios/RunnerTests/RunnerTests.swift (created)
+  ios/Runner/Info.plist (created)
+  ios/Runner/Runner-Bridging-Header.h (created)
+  ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png (created)
+  ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md (created)
+  ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json (created)
+  ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png (created)
+  ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png (created)
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png (created)
+  ios/Runner/Base.lproj/LaunchScreen.storyboard (created)
+  ios/Runner/Base.lproj/Main.storyboard (created)
+  ios/Runner/AppDelegate.swift (created)
+  ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata (created)
+  ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist (created)
+  ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings (created)
+  ios/Runner.xcodeproj/project.pbxproj (created)
+  ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme (created)
+  ios/Flutter/Debug.xcconfig (created)
+  ios/Flutter/Release.xcconfig (created)
+  ios/Flutter/AppFrameworkInfo.plist (created)
+  ios/.gitignore (created)
+Resolving dependencies... 
+Downloading packages... 
+Got dependencies.
+Wrote 38 files.
+
+All done!
+You can find general documentation for Flutter at: https://docs.flutter.dev/
+Detailed API documentation is available at: https://api.flutter.dev/
+If you prefer video documentation, consider: https://www.youtube.com/c/flutterdev
+
+In order to run your application, type:
+
+  $ flutter run
+
+Your application code is in ./lib/main.dart.
+
+fadelbenomar@MacBookAir flutter_tp2 % ls ios
+
+Flutter                 Runner                  Runner.xcodeproj        Runner.xcworkspace      RunnerTests
+fadelbenomar@MacBookAir flutter_tp2 % flutter run
+
+Connected devices:
+macOS (desktop) • macos  • darwin-arm64   • macOS 26.1 25B78 darwin-arm64
+Chrome (web)    • chrome • web-javascript • Google Chrome 143.0.7499.148
+
+No wireless devices were found.
+
+[1]: macOS (macos)
+[2]: Chrome (chrome)
+Please choose one (or "q" to quit): 1
+Resolving dependencies... 
+Downloading packages... 
+  _flutterfire_internals 1.3.59 (1.3.65 available)
+  characters 1.4.0 (1.4.1 available)
+  cloud_firestore 5.6.12 (6.1.1 available)
+  cloud_firestore_platform_interface 6.6.12 (7.0.5 available)
+  cloud_firestore_web 4.4.12 (5.1.1 available)
+  file_picker 8.3.7 (1
+
+
+  fadelbenomar@MacBookAir flutter_tp2 % open ios/Runner.xcworkspace
+
+
+
+
+
+
+  je dois ecrire un rapport d'un tp qui consiste en : 
+Le but de ce TP est de vous familiariser avec l'usage de Flutter avec Firebase (couvrant l'authentification, Firestore, Storage et Analytics) conjointement avec des solutions de gestion d'état (Provider/Riverpod/BLoC).
+- expliquant vos choix de conception (diagrammes de classes d'UML, architecture, workflow, diagramme de séquences, etc.)
+- montrant des snapshots de votre application dans ses différents états
+voici le tp : Exercice 1 : Quizz (Evolution)
+Avec l’application « Questions/Réponses », vous avez créé un Quizz sur une thématique qui vous intéresse.
+Vous avez ainsi utilisé un widget de type StatefulWidget qui regroupe une image, une question ainsi qu’un
+ensemble de boutons, mais également Provider et BLoC.
+Question 1 : Extension + stockage des données sur Firestore
+Stockez vos questions/réponses sous formes de collection de documents sur Firestore.
+1. définir le schéma de vos données
+2. peupler votre base de données Firestore avec quelques données pour les questions et réponses
+3. alimenter vos interfaces graphiques à partir des données stockées sur Firestore
+4. créer des écrans pour ajouter des questions/réponses à des thématiques existantes ou à de nouvelles
+thématiques et qui seront stockés sur Firestore également.
+Question 2 : Authentification
+1. créez des utilisateurs et des écrans pour se connecter (sign-in)/s'inscrire (sign-up).
+2. gérez l'authentification avec Firebase Authentication
+Question 3 : Stockage d'images sur Firebase Storage
+1. ajoutez des avatars à vos utilisateurs qui seront stockés sur Firebase Storage.
+2. ajoutez des sons qui seront lancés convenablement lors d'une victoire/perte et qui seront stockés sur
+Firebase Storage
+Question 4 : Analytics (Facultatif)
+1. ajouter analytics à votre application et explorer le comportement par défaut sur Firebase Console
+2. utiliser analytics.logEvent() pour tracer les scores des utilisateurs.
+3. on veut activer un mode "SHOOT" qui lancera un quizz directement sans permettre à l'utilisateur de
+choisir la thématique, le nombre de questions, la difficulté, etc. Pour ne pas avoir un quizz aléatoire,
+pensez à comment utiliser analytics.setUserProperty() afin de permettre à l'utilisateur de choisir
+sa thématique préférée et qui sera lancée en mode "SHOOT" par défaut.
+
+voici ce que je veux 
+
+* j'insiste sur le diagrammes de classes d'uml , architecture et workfloww et diagrammes de séquences .
+* tout ce qui suit soit écrit sous forme de paragraphes bien détaillé ainsi que si les bout de code sont vraiment intéressent pourquoi pas déposé quelque uns 
+* ainsi que lorsque tu parles de ce qu'on a fait parle que l'application a ete concu pour android et ios et voici quqlque screen qu'elle est lancé dans les deux appareils 
+* parle des langues qu'on a ajouté 
+* parle de la connexion google 
+* parle de analytics 
+* ainsi que les autres trucs que tu penses que c'est interessant 
