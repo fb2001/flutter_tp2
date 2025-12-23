@@ -10,6 +10,8 @@ import 'add_question_page.dart';
 import 'user_profile_page.dart';
 import 'upload_sounds_page.dart';
 import '../../data/services/analytics_service.dart';
+import 'package:tp2_flutter/l10n/app_localizations.dart';
+
 
 class QuizzPage extends StatefulWidget {
   final String title;
@@ -72,14 +74,12 @@ class _QuizzPageState extends State<QuizzPage> {
       List<Question> questions;
       
       if (widget.themeId != null) {
-        // Charger questions par thème avec difficulté optionnelle
         questions = await _quizService.getQuestionsByTheme(
           widget.themeId!,
           difficulty: widget.difficulty,
           maxQuestions: widget.maxQuestions,
         );
       } else {
-        // Charger toutes les questions
         questions = await _quizService.getQuestions();
         
         if (widget.isShootMode && widget.maxQuestions != null) {
@@ -116,10 +116,10 @@ class _QuizzPageState extends State<QuizzPage> {
           );
         }
         
-        print(' ${_questions.length} questions chargées');
+        print('✅ ${_questions.length} questions chargées');
       }
     } catch (e) {
-      print(' Erreur lors du chargement: $e');
+      print('❌ Erreur lors du chargement: $e');
       if (mounted) {
         setState(() => _isLoading = false);
       }
@@ -127,7 +127,7 @@ class _QuizzPageState extends State<QuizzPage> {
   }
 
   Future<void> _loadSounds() async {
-    print(' Chargement des sons...');
+    print('🔊 Chargement des sons...');
     
     final victory = await _storageService.getVictorySoundUrl();
     final defeat = await _storageService.getDefeatSoundUrl();
@@ -139,8 +139,8 @@ class _QuizzPageState extends State<QuizzPage> {
       _defeatSoundUrl = defeat;
     });
 
-    if (_victorySoundUrl != null) print(' Son victoire prêt');
-    if (_defeatSoundUrl != null) print(' Son défaite prêt');
+    if (_victorySoundUrl != null) print('✅ Son victoire prêt');
+    if (_defeatSoundUrl != null) print('✅ Son défaite prêt');
   }
 
   Future<void> _playSound(bool isVictory) async {
@@ -148,14 +148,14 @@ class _QuizzPageState extends State<QuizzPage> {
       final url = isVictory ? _victorySoundUrl : _defeatSoundUrl;
 
       if (url == null) {
-        print(' Aucun son disponible (${isVictory ? "victoire" : "défaite"})');
+        print('⚠️ Aucun son disponible (${isVictory ? "victoire" : "défaite"})');
         return;
       }
 
       await _audioPlayer.play(UrlSource(url));
-      print(' Son joué: ${isVictory ? "victoire" : "défaite"}');
+      print('🔊 Son joué: ${isVictory ? "victoire" : "défaite"}');
     } catch (e) {
-      print(' Erreur lecture son: $e');
+      print('❌ Erreur lecture son: $e');
     }
   }
 
@@ -174,9 +174,9 @@ class _QuizzPageState extends State<QuizzPage> {
 
     if (isCorrect) {
       setState(() => _score++);
-      print(' Bonne réponse! Score: $_score');
+      print('✅ Bonne réponse! Score: $_score');
     } else {
-      print(' Mauvaise réponse');
+      print('❌ Mauvaise réponse');
     }
 
     if (_currentIndex < _questions.length - 1) {
@@ -214,21 +214,22 @@ class _QuizzPageState extends State<QuizzPage> {
   }
 
   Future<void> _handleLogout() async {
+    final l10n = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Déconnexion'),
-        content: const Text('Voulez-vous vraiment vous déconnecter ?'),
+        title: Text(l10n.logout),
+        content: Text(l10n.logoutConfirmation),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Déconnexion'),
+            child: Text(l10n.logout),
           ),
         ],
       ),
@@ -247,13 +248,14 @@ class _QuizzPageState extends State<QuizzPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
         actions: [
           IconButton(
             icon: const Icon(Icons.person),
-            tooltip: 'Profil',
+            tooltip: l10n.profile,
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -264,7 +266,7 @@ class _QuizzPageState extends State<QuizzPage> {
           ),
           IconButton(
             icon: const Icon(Icons.add),
-            tooltip: 'Ajouter question',
+            tooltip: l10n.addQuestion,
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -275,7 +277,7 @@ class _QuizzPageState extends State<QuizzPage> {
           ),
           IconButton(
             icon: const Icon(Icons.volume_up),
-            tooltip: 'Gérer les sons',
+            tooltip: l10n.manageSounds,
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -286,7 +288,7 @@ class _QuizzPageState extends State<QuizzPage> {
           ),
           IconButton(
             icon: const Icon(Icons.logout),
-            tooltip: 'Déconnexion',
+            tooltip: l10n.logout,
             onPressed: _handleLogout,
           ),
         ],
@@ -305,6 +307,7 @@ class _QuizzPageState extends State<QuizzPage> {
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -312,9 +315,7 @@ class _QuizzPageState extends State<QuizzPage> {
           const Icon(Icons.quiz_outlined, size: 80, color: Colors.grey),
           const SizedBox(height: 20),
           Text(
-            widget.themeId != null 
-                ? 'Aucune question disponible pour cette thématique'
-                : 'Aucune question disponible',
+            l10n.noQuestionsAvailable,
             style: const TextStyle(fontSize: 18, color: Colors.grey),
             textAlign: TextAlign.center,
           ),
@@ -328,7 +329,7 @@ class _QuizzPageState extends State<QuizzPage> {
               ).then((_) => _loadQuestions());
             },
             icon: const Icon(Icons.add),
-            label: const Text('Ajouter une question'),
+            label: Text(l10n.addQuestion),
           ),
         ],
       ),
@@ -336,14 +337,14 @@ class _QuizzPageState extends State<QuizzPage> {
   }
 
   Widget _buildQuestionView() {
+    final l10n = AppLocalizations.of(context)!;
     final primary = Theme.of(context).colorScheme.primary;
     
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // Indicateur de progression
         Text(
-          'Question ${_currentIndex + 1} / ${_questions.length}',
+          l10n.questionNumber(_currentIndex + 1, _questions.length),
           style: TextStyle(
             color: primary.withOpacity(0.9),
             fontSize: 16,
@@ -352,7 +353,6 @@ class _QuizzPageState extends State<QuizzPage> {
         ),
         const SizedBox(height: 24),
         
-        // Question Widget
         QuestionWidget(
           key: ValueKey(_questions[_currentIndex].id),
           question: _questions[_currentIndex],
@@ -361,7 +361,6 @@ class _QuizzPageState extends State<QuizzPage> {
         
         const SizedBox(height: 20),
         
-        // Score
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           decoration: BoxDecoration(
@@ -370,7 +369,7 @@ class _QuizzPageState extends State<QuizzPage> {
             border: Border.all(color: primary.withOpacity(0.3)),
           ),
           child: Text(
-            'Score: $_score / ${_questions.length}',
+            l10n.score(_score, _questions.length),
             style: TextStyle(
               color: primary,
               fontSize: 18,
@@ -383,6 +382,7 @@ class _QuizzPageState extends State<QuizzPage> {
   }
 
   Widget _buildResultView() {
+    final l10n = AppLocalizations.of(context)!;
     final percent = (_score / _questions.length) * 100;
     final isVictory = percent >= 50;
     
@@ -422,7 +422,7 @@ class _QuizzPageState extends State<QuizzPage> {
         ),
         const SizedBox(height: 24),
         Text(
-          isVictory ? 'Félicitations !' : 'Quiz Terminé',
+          isVictory ? l10n.congratulations : l10n.quizCompleted,
           style: const TextStyle(
             color: Colors.black87,
             fontSize: 28,
@@ -447,7 +447,7 @@ class _QuizzPageState extends State<QuizzPage> {
         ElevatedButton.icon(
           onPressed: _reset,
           icon: const Icon(Icons.refresh),
-          label: const Text('Recommencer'),
+          label: Text(l10n.restart),
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 14),
             backgroundColor: AppTheme.seedColor,

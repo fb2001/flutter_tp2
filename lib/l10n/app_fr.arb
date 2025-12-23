@@ -9,11 +9,11 @@
   "forgotPassword": "Mot de passe oublié ?",
   "or": "OU",
   "continueWithGoogle": "Continuer avec Google",
-  "noAccount": "Pas encore de compte ?",
+  "noAccount": "Vous n'avez pas de compte ?",
   "register": "S'inscrire",
 
   "createAccount": "Créer un compte",
-  "registerSubtitle": "Remplissez vos informations",
+  "registerSubtitle": "Renseignez vos informations",
   "firstName": "Prénom",
   "lastName": "Nom",
   "phone": "Téléphone",
@@ -21,24 +21,24 @@
   "confirmPassword": "Confirmer le mot de passe",
   "alreadyHaveAccount": "Vous avez déjà un compte ?",
 
-  "errorEmailRequired": "Veuillez entrer votre email",
+  "errorEmailRequired": "Veuillez saisir votre email",
   "errorInvalidEmail": "Email invalide",
-  "errorPasswordRequired": "Veuillez entrer votre mot de passe",
+  "errorPasswordRequired": "Veuillez saisir votre mot de passe",
   "errorPasswordLength": "Le mot de passe doit contenir au moins 6 caractères",
   "errorPasswordMatch": "Les mots de passe ne correspondent pas",
-  "errorFirstNameRequired": "Veuillez entrer votre prénom",
-  "errorLastNameRequired": "Veuillez entrer votre nom",
-  "errorPhoneRequired": "Veuillez entrer votre numéro de téléphone",
+  "errorFirstNameRequired": "Veuillez saisir votre prénom",
+  "errorLastNameRequired": "Veuillez saisir votre nom",
+  "errorPhoneRequired": "Veuillez saisir votre numéro de téléphone",
   "errorInvalidPhone": "Numéro de téléphone invalide",
-  "errorAgeRequired": "Veuillez entrer votre âge",
-  "errorInvalidAge": "L'âge doit être entre 13 et 120 ans",
+  "errorAgeRequired": "Veuillez saisir votre âge",
+  "errorInvalidAge": "L'âge doit être compris entre 13 et 120 ans",
 
-  "errorUserNotFound": "Utilisateur non trouvé",
+  "errorUserNotFound": "Utilisateur introuvable",
   "errorWrongPassword": "Mot de passe incorrect",
   "errorUserDisabled": "Ce compte a été désactivé",
   "errorEmailInUse": "Cet email est déjà utilisé",
   "errorWeakPassword": "Le mot de passe est trop faible",
-  "errorGeneric": "Une erreur s'est produite. Veuillez réessayer.",
+  "errorGeneric": "Une erreur est survenue. Veuillez réessayer.",
   "errorGoogleSignIn": "Erreur lors de la connexion avec Google",
 
   "resetPasswordTitle": "Réinitialiser le mot de passe",
@@ -48,7 +48,190 @@
   "cancel": "Annuler",
   "logout": "Déconnexion",
   "logoutConfirmation": "Voulez-vous vraiment vous déconnecter ?",
-  "startQuiz": "Commencer le Quiz",
   "profile": "Profil",
-  "years": "ans"
+  "years": "ans",
+
+  "chooseTheme": "Choisir un thème",
+  "configureShootMode": "Configurer le mode SHOOT",
+  "createTheme": "Créer un thème",
+  "noThemesAvailable": "Aucun thème disponible",
+  "questions": "questions",
+  "delete": "Supprimer",
+  "deleteThemeTitle": "Supprimer le thème",
+  "deleteThemeMessage": "Voulez-vous vraiment supprimer « {themeName} » et ses {count} questions ?",
+  "@deleteThemeMessage": {
+    "placeholders": {
+      "themeName": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "themeDeleted": "Thème supprimé",
+  "deletionError": "Erreur lors de la suppression",
+
+  "shootMode": "MODE SHOOT",
+  "instantQuiz": "Quiz instantané !",
+  "tapToStartImmediately": "Appuyez pour démarrer immédiatement",
+  "orChooseTheme": "OU CHOISIR UN THÈME",
+  "noQuestionsAvailable": "Aucune question disponible",
+  "noQuestionsForTheme": "Aucune question disponible pour {themeName}",
+  "@noQuestionsForTheme": {
+    "placeholders": {
+      "themeName": { "type": "String" }
+    }
+  },
+  "addQuestion": "Ajouter une question",
+
+  "shootSettings": "Paramètres du mode SHOOT",
+  "shootExplanation": "Lance le quiz IMMÉDIATEMENT",
+  "noQuestionsAsked": "Aucune question posée",
+  "usesPreferences": "Utilise vos préférences ci-dessous",
+  "favoriteTheme": "Thème favori",
+  "usedAutomaticallyShoot": "Utilisé automatiquement en mode SHOOT",
+  "numberOfQuestions": "Nombre de questions",
+  "approximateTime": "≈ {minutes} min",
+  "@approximateTime": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "difficulty": "Difficulté",
+  "easy": "Facile",
+  "medium": "Moyen",
+  "hard": "Difficile",
+  "savePreferences": "Enregistrer les préférences",
+  "saving": "Enregistrement...",
+  "shootPreferencesSaved": "Préférences SHOOT enregistrées !",
+  "selectTheme": "Veuillez sélectionner un thème",
+  "shootPreferencesUpdated": "Préférences SHOOT mises à jour !",
+
+  "questionNumber": "Question {current} / {total}",
+  "@questionNumber": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "score": "Score : {score} / {total}",
+  "@score": {
+    "placeholders": {
+      "score": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "congratulations": "Félicitations !",
+  "quizCompleted": "Quiz terminé",
+  "restart": "Recommencer",
+  "trueButton": "VRAI",
+  "falseButton": "FAUX",
+
+  "addQuestionTitle": "Ajouter une question",
+  "questionText": "Question",
+  "questionHint": "ex. La France est en Europe",
+  "questionRequired": "La question est obligatoire",
+  "questionTooShort": "La question doit contenir au moins 10 caractères",
+  "theme": "Thème",
+  "selectThemeHint": "Veuillez sélectionner un thème",
+  "themeLocked": "Thème verrouillé",
+  "difficultyLevel": "Niveau de difficulté",
+  "correctAnswer": "Bonne réponse",
+  "imageOptional": "Image (optionnelle)",
+  "selectImage": "Sélectionner une image",
+  "change": "Modifier",
+  "remove": "Supprimer",
+  "displayOrder": "Ordre d'affichage",
+  "orderHint": "ex. 1, 2, 3...",
+  "orderHelper": "Laisser vide pour ajouter à la fin",
+  "orderMustBePositive": "L'ordre doit être un nombre positif",
+  "addQuestionButton": "Ajouter la question",
+  "adding": "Ajout...",
+  "questionAddedSuccess": "Question ajoutée avec succès !",
+  "linkedToTheme": "Cette question sera automatiquement liée à « {themeName} »",
+  "@linkedToTheme": {
+    "placeholders": {
+      "themeName": { "type": "String" }
+    }
+  },
+  "lockedTo": "Question liée à « {themeName} »",
+  "@lockedTo": {
+    "placeholders": {
+      "themeName": { "type": "String" }
+    }
+  },
+  "enrichQuiz": "Créez une nouvelle question pour enrichir le quiz",
+  "limitedQuestions": "Seulement {current}/{max} questions disponibles",
+  "@limitedQuestions": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+
+  "shootTitle": "SHOOT - {themeName}",
+  "@shootTitle": {
+    "placeholders": {
+      "themeName": { "type": "String" }
+    }
+  },
+
+  "shootSummary": "{theme} • {count} Q • {difficulty}",
+  "@shootSummary": {
+    "placeholders": {
+      "theme": { "type": "String" },
+      "count": { "type": "int" },
+      "difficulty": { "type": "String" }
+    }
+  },
+
+  "questionsCount": "{count} questions",
+  "@questionsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "createThemeTitle": "Créer un thème",
+  "themeName": "Nom du thème",
+  "themeNameHint": "ex. Géographie, Histoire, Science",
+  "nameRequired": "Le nom est obligatoire",
+  "nameTooShort": "Le nom doit contenir au moins 3 caractères",
+  "description": "Description",
+  "descriptionHint": "Décrivez le contenu de ce thème",
+  "descriptionRequired": "La description est obligatoire",
+  "descriptionTooShort": "La description doit contenir au moins 10 caractères",
+  "iconPath": "Chemin de l'icône (optionnel)",
+  "iconHint": "ex. assets/icons/geography.png",
+  "iconHelper": "L'icône doit être dans le dossier assets",
+  "createThemeButton": "Créer le thème",
+  "creating": "Création...",
+  "themeCreatedSuccess": "Thème créé avec succès !",
+  "addQuestionsLater": "Vous pourrez ajouter des questions à ce thème plus tard",
+  "organizeQuestions": "Créez un nouveau thème pour organiser vos questions",
+
+  "manageSounds": "Gestion des sons",
+  "uploadSoundsInfo": "Téléchargez les sons de victoire et de défaite pour le quiz",
+  "victorySound": "Son de victoire 🏆",
+  "victorySoundDesc": "Joué lorsque le score est ≥ 50 %",
+  "defeatSound": "Son de défaite 😢",
+  "defeatSoundDesc": "Joué lorsque le score est < 50 %",
+  "soundActive": "Son actif et disponible",
+  "uploadSound": "Télécharger un son",
+  "replaceSound": "Remplacer le son",
+  "uploading": "Téléchargement...",
+  "supportedFormats": "Formats pris en charge : MP3, WAV, M4A, OGG",
+  "victorySoundUploaded": "Son de victoire téléchargé avec succès !",
+  "defeatSoundUploaded": "Son de défaite téléchargé avec succès !",
+  "uploadError": "Erreur lors du téléchargement : {error}",
+  "@uploadError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "myProfile": "Mon profil",
+  "refresh": "Actualiser",
+  "profileRefreshed": "Profil actualisé",
+  "personalInformation": "Informations personnelles",
+  "memberSince": "Membre depuis",
+  "avatarUpdated": "Avatar mis à jour avec succès !",
+  "imageNotAvailable": "Image non disponible"
 }

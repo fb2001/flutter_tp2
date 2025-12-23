@@ -7,6 +7,9 @@ import '../../data/services/theme_service.dart';
 import '../../data/services/quiz_service.dart';
 import '../../data/services/storage_service.dart';
 import '../../data/services/analytics_service.dart';
+import 'package:tp2_flutter/l10n/app_localizations.dart';
+
+
 
 class AddQuestionPage extends StatefulWidget {
   final String? themeId;
@@ -21,6 +24,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
   final _formKey = GlobalKey<FormState>();
   final _textController = TextEditingController();
   final _orderController = TextEditingController();
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
 
   bool _answer = true;
   bool _isLoading = false;
@@ -178,8 +182,8 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
         );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('✅ Question ajoutée avec succès !'),
+             SnackBar(
+              content: Text(l10n.questionAddedSuccess),
               backgroundColor: Colors.green,
               behavior: SnackBarBehavior.floating,
               duration: Duration(seconds: 2),
@@ -203,7 +207,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ajouter une Question'),
+        title: Text(l10n.addQuestion),
         elevation: 0,
       ),
       body: _themes.isEmpty
@@ -551,7 +555,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
                         OutlinedButton.icon(
                           onPressed: _pickImage,
                           icon: const Icon(Icons.add_photo_alternate),
-                          label: const Text('Sélectionner une image'),
+                          label: Text(l10n.selectImage),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
@@ -578,7 +582,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
                                   child: OutlinedButton.icon(
                                     onPressed: _pickImage,
                                     icon: const Icon(Icons.swap_horiz),
-                                    label: const Text('Changer'),
+                                    label:  Text(l10n.change),
                                     style: OutlinedButton.styleFrom(
                                       padding: const EdgeInsets.symmetric(vertical: 12),
                                     ),
@@ -589,7 +593,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
                                   child: OutlinedButton.icon(
                                     onPressed: _removeImage,
                                     icon: const Icon(Icons.delete, color: Colors.red),
-                                    label: const Text('Retirer'),
+                                    label:  Text(l10n.remove),
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: Colors.red,
                                       padding: const EdgeInsets.symmetric(vertical: 12),

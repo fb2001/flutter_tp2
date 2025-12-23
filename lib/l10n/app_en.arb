@@ -12,19 +12,19 @@
   "noAccount": "Don't have an account?",
   "register": "Sign up",
 
-  "createAccount": "Create Account",
+  "createAccount": "Create an account",
   "registerSubtitle": "Fill in your information",
-  "firstName": "First Name",
-  "lastName": "Last Name",
+  "firstName": "First name",
+  "lastName": "Last name",
   "phone": "Phone",
   "age": "Age",
-  "confirmPassword": "Confirm Password",
+  "confirmPassword": "Confirm password",
   "alreadyHaveAccount": "Already have an account?",
 
   "errorEmailRequired": "Please enter your email",
   "errorInvalidEmail": "Invalid email",
   "errorPasswordRequired": "Please enter your password",
-  "errorPasswordLength": "Password must be at least 6 characters",
+  "errorPasswordLength": "Password must be at least 6 characters long",
   "errorPasswordMatch": "Passwords do not match",
   "errorFirstNameRequired": "Please enter your first name",
   "errorLastNameRequired": "Please enter your last name",
@@ -34,21 +34,204 @@
   "errorInvalidAge": "Age must be between 13 and 120",
 
   "errorUserNotFound": "User not found",
-  "errorWrongPassword": "Wrong password",
+  "errorWrongPassword": "Incorrect password",
   "errorUserDisabled": "This account has been disabled",
   "errorEmailInUse": "This email is already in use",
-  "errorWeakPassword": "Password is too weak",
+  "errorWeakPassword": "The password is too weak",
   "errorGeneric": "An error occurred. Please try again.",
   "errorGoogleSignIn": "Error signing in with Google",
 
-  "resetPasswordTitle": "Reset Password",
-  "resetPasswordEmailSent": "Reset email sent",
+  "resetPasswordTitle": "Reset password",
+  "resetPasswordEmailSent": "Password reset email sent",
   "registrationSuccess": "Registration successful!",
   "send": "Send",
   "cancel": "Cancel",
   "logout": "Logout",
   "logoutConfirmation": "Do you really want to log out?",
-  "startQuiz": "Start Quiz",
   "profile": "Profile",
-  "years": "years"
+  "years": "years",
+
+  "chooseTheme": "Choose a theme",
+  "configureShootMode": "Configure SHOOT mode",
+  "createTheme": "Create a theme",
+  "noThemesAvailable": "No themes available",
+  "questions": "questions",
+  "delete": "Delete",
+  "deleteThemeTitle": "Delete theme",
+  "deleteThemeMessage": "Do you really want to delete \"{themeName}\" and all its {count} questions?",
+  "@deleteThemeMessage": {
+    "placeholders": {
+      "themeName": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "themeDeleted": "Theme deleted",
+  "deletionError": "Error while deleting",
+
+  "shootMode": "SHOOT MODE",
+  "instantQuiz": "Instant quiz!",
+  "tapToStartImmediately": "Tap to start immediately",
+  "orChooseTheme": "OR CHOOSE A THEME",
+  "noQuestionsAvailable": "No questions available",
+  "noQuestionsForTheme": "No questions available for {themeName}",
+  "@noQuestionsForTheme": {
+    "placeholders": {
+      "themeName": { "type": "String" }
+    }
+  },
+  "addQuestion": "Add a question",
+
+  "shootSettings": "SHOOT Mode Settings",
+  "shootExplanation": "Launches the quiz IMMEDIATELY",
+  "noQuestionsAsked": "NO questions asked",
+  "usesPreferences": "Uses your preferences below",
+  "favoriteTheme": "Favorite theme",
+  "usedAutomaticallyShoot": "Will be used automatically in SHOOT mode",
+  "numberOfQuestions": "Number of questions",
+  "approximateTime": "≈ {minutes} min",
+  "@approximateTime": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "difficulty": "Difficulty",
+  "easy": "Easy",
+  "medium": "Medium",
+  "hard": "Hard",
+  "savePreferences": "Save preferences",
+  "saving": "Saving...",
+  "shootPreferencesSaved": "SHOOT preferences saved!",
+  "selectTheme": "Please select a theme",
+  "shootPreferencesUpdated": "SHOOT preferences updated!",
+
+  "questionNumber": "Question {current} / {total}",
+  "@questionNumber": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "score": "Score: {score} / {total}",
+  "@score": {
+    "placeholders": {
+      "score": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "congratulations": "Congratulations!",
+  "quizCompleted": "Quiz Completed",
+  "restart": "Restart",
+  "trueButton": "TRUE",
+  "falseButton": "FALSE",
+
+  "addQuestionTitle": "Add a Question",
+  "questionText": "Question",
+  "questionHint": "e.g. France is in Europe",
+  "questionRequired": "Question is required",
+  "questionTooShort": "Question must be at least 10 characters long",
+  "theme": "Theme",
+  "selectThemeHint": "Please select a theme",
+  "themeLocked": "Theme locked",
+  "difficultyLevel": "Difficulty level",
+  "correctAnswer": "Correct answer",
+  "imageOptional": "Image (optional)",
+  "selectImage": "Select an image",
+  "change": "Change",
+  "remove": "Remove",
+  "displayOrder": "Display order",
+  "orderHint": "e.g. 1, 2, 3...",
+  "orderHelper": "Leave empty to add at the end",
+  "orderMustBePositive": "Order must be a positive number",
+  "addQuestionButton": "Add Question",
+  "adding": "Adding...",
+  "questionAddedSuccess": "Question added successfully!",
+  "linkedToTheme": "This question will automatically be linked to \"{themeName}\"",
+  "@linkedToTheme": {
+    "placeholders": {
+      "themeName": { "type": "String" }
+    }
+  },
+  "lockedTo": "Question linked to \"{themeName}\"",
+  "@lockedTo": {
+    "placeholders": {
+      "themeName": { "type": "String" }
+    }
+  },
+  "enrichQuiz": "Create a new question to enrich the quiz",
+  "limitedQuestions": "Only {current}/{max} questions available",
+  "@limitedQuestions": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+
+  "shootTitle": "SHOOT - {themeName}",
+  "@shootTitle": {
+    "placeholders": {
+      "themeName": { "type": "String" }
+    }
+  },
+
+  "shootSummary": "{theme} • {count} Q • {difficulty}",
+  "@shootSummary": {
+    "placeholders": {
+      "theme": { "type": "String" },
+      "count": { "type": "int" },
+      "difficulty": { "type": "String" }
+    }
+  },
+
+  "questionsCount": "{count} questions",
+  "@questionsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "createThemeTitle": "Create a Theme",
+  "themeName": "Theme name",
+  "themeNameHint": "e.g. Geography, History, Science",
+  "nameRequired": "Name is required",
+  "nameTooShort": "Name must be at least 3 characters long",
+  "description": "Description",
+  "descriptionHint": "Describe the content of this theme",
+  "descriptionRequired": "Description is required",
+  "descriptionTooShort": "Description must be at least 10 characters long",
+  "iconPath": "Icon path (optional)",
+  "iconHint": "e.g. assets/icons/geography.png",
+  "iconHelper": "The icon must be inside the assets folder",
+  "createThemeButton": "Create Theme",
+  "creating": "Creating...",
+  "themeCreatedSuccess": "Theme created successfully!",
+  "addQuestionsLater": "You will be able to add questions to this theme later",
+  "organizeQuestions": "Create a new theme to organize your questions",
+
+  "manageSounds": "Sound Management",
+  "uploadSoundsInfo": "Upload victory and defeat sounds for the quiz",
+  "victorySound": "Victory Sound 🏆",
+  "victorySoundDesc": "Played when the score is ≥ 50%",
+  "defeatSound": "Defeat Sound 😢",
+  "defeatSoundDesc": "Played when the score is < 50%",
+  "soundActive": "Sound active and available",
+  "uploadSound": "Upload sound",
+  "replaceSound": "Replace sound",
+  "uploading": "Uploading...",
+  "supportedFormats": "Supported formats: MP3, WAV, M4A, OGG",
+  "victorySoundUploaded": "Victory sound uploaded successfully!",
+  "defeatSoundUploaded": "Defeat sound uploaded successfully!",
+  "uploadError": "Error during upload: {error}",
+  "@uploadError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "myProfile": "My Profile",
+  "refresh": "Refresh",
+  "profileRefreshed": "Profile refreshed",
+  "personalInformation": "Personal information",
+  "memberSince": "Member since",
+  "avatarUpdated": "Avatar updated successfully!",
+  "imageNotAvailable": "Image not available"
 }

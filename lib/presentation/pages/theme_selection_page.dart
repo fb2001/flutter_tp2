@@ -10,6 +10,7 @@ import 'add_theme_page.dart';
 import '../../data/services/analytics_service.dart';
 import '../../data/services/user_preferences_service.dart';
 import 'shoot_settings_page.dart';
+import 'package:tp2_flutter/l10n/app_localizations.dart';
 
 class ThemeSelectionPage extends StatefulWidget {
   const ThemeSelectionPage({super.key});
@@ -56,14 +57,13 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
         });
       }
     } catch (e) {
-      print(' Erreur chargement thématiques: $e');
+      print('❌ Erreur chargement thématiques: $e');
       if (mounted) {
         setState(() => _isLoading = false);
       }
     }
   }
 
-  //  Vérifier et charger la configuration SHOOT
   Future<void> _checkShootConfig() async {
     final config = await _prefsService.getShootConfig();
     if (mounted) {
@@ -77,14 +77,13 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
     }
   }
 
-  //  Lancer le mode SHOOT intelligent - CORRIGÉ COMPLET
   Future<void> _launchShootMode() async {
     try {
-      //  RECHARGER la config SHOOT pour avoir les valeurs à jour
       final config = await _prefsService.getShootConfig();
       final maxQuestions = config['maxQuestions'] as int;
       final difficulty = config['difficulty'] as QuestionDifficulty;
       final hasTheme = config['hasTheme'] as bool;
+      final l10n = AppLocalizations.of(context)!;
 
       print('🔧 Config SHOOT: $maxQuestions questions, difficulté: ${difficulty.displayName}');
 
@@ -93,12 +92,11 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
       int actualQuestionCount;
 
       if (!hasTheme) {
-        // PAS DE CONFIG: Thème aléatoire
         if (_themes.isEmpty) {
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Aucune thématique disponible'),
+            SnackBar(
+              content: Text(l10n.noThemesAvailable),
               backgroundColor: Colors.orange,
             ),
           );
@@ -110,26 +108,23 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
         themeId = randomTheme.id;
         themeName = randomTheme.name;
 
-        print(' SHOOT: Thème ALÉATOIRE: $themeName');
+        print('🎲 SHOOT: Thème ALÉATOIRE: $themeName');
       } else {
-        //  Utiliser le thème favori
         themeId = config['themeId'] as String;
         themeName = config['themeName'] as String;
 
-        print(' SHOOT: Thème FAVORI: $themeName');
+        print('⭐ SHOOT: Thème FAVORI: $themeName');
       }
 
-      //  Compter les questions SANS filtrer par difficulté d'abord
-      // (pour éviter l'erreur d'index Firestore)
       final totalCount = await _quizService.countQuestions(themeId);
       
-      print(' Questions disponibles pour $themeName: $totalCount');
+      print('📊 Questions disponibles pour $themeName: $totalCount');
 
       if (totalCount == 0) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(' Aucune question disponible pour "$themeName"'),
+            content: Text(l10n.noQuestionsForTheme(themeName)),
             backgroundColor: Colors.red,
             action: SnackBarAction(
               label: 'OK',
@@ -141,22 +136,18 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
         return;
       }
 
-      //   Limiter au nombre de questions disponibles
       actualQuestionCount = totalCount < maxQuestions ? totalCount : maxQuestions;
 
       if (actualQuestionCount < maxQuestions && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              ' Seulement $actualQuestionCount/$maxQuestions questions disponibles'
-            ),
+            content: Text(l10n.limitedQuestions(actualQuestionCount, maxQuestions)),
             backgroundColor: Colors.orange,
             duration: const Duration(seconds: 2),
           ),
         );
       }
 
-      // 4. Logger le lancement
       await _prefsService.logShootModeStarted(
         themeId: themeId,
         themeName: themeName,
@@ -164,15 +155,14 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
         difficulty: difficulty,
       );
 
-      //  LANCER LE QUIZ avec la bonne difficulté
       if (!mounted) return;
       
-      print(' Lancement du quiz: $actualQuestionCount questions, difficulté: ${difficulty.displayName}');
+      print('🚀 Lancement du quiz: $actualQuestionCount questions, difficulté: ${difficulty.displayName}');
       
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => QuizzPage(
-            title: ' SHOOT - $themeName',
+            title: l10n.shootTitle(themeName),
             themeId: themeId,
             isShootMode: true,
             maxQuestions: actualQuestionCount,
@@ -181,11 +171,12 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
         ),
       );
     } catch (e) {
-      print(' Erreur lancement mode SHOOT: $e');
+      print('❌ Erreur lancement mode SHOOT: $e');
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(' Erreur: $e'),
+          content: Text(l10n.errorGeneric),
           backgroundColor: Colors.red,
         ),
       );
@@ -212,23 +203,22 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
   }
 
   Future<void> _confirmDeleteTheme(QuizTheme theme) async {
+    final l10n = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Supprimer la thématique'),
-        content: Text(
-          'Voulez-vous vraiment supprimer "${theme.name}" et toutes ses ${theme.questionCount} questions ?'
-        ),
+        title: Text(l10n.deleteThemeTitle),
+        content: Text(l10n.deleteThemeMessage(theme.name, theme.questionCount)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Supprimer'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -238,18 +228,19 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
       final success = await _themeService.deleteTheme(theme.id);
       
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         if (success) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(' Thématique supprimée'),
+            SnackBar(
+              content: Text(l10n.themeDeleted),
               backgroundColor: Colors.green,
             ),
           );
           _loadThemes();
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(' Erreur lors de la suppression'),
+            SnackBar(
+              content: Text(l10n.deletionError),
               backgroundColor: Colors.red,
             ),
           );
@@ -259,21 +250,22 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
   }
 
   Future<void> _handleLogout() async {
+    final l10n = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Déconnexion'),
-        content: const Text('Voulez-vous vraiment vous déconnecter ?'),
+        title: Text(l10n.logout),
+        content: Text(l10n.logoutConfirmation),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annuler'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Déconnexion'),
+            child: Text(l10n.logout),
           ),
         ],
       ),
@@ -287,14 +279,15 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Choisissez une thématique'),
+        title: Text(l10n.chooseTheme), 
         elevation: 0,
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
-            tooltip: 'Configurer le mode SHOOT',
+            tooltip: l10n.configureShootMode,
             onPressed: () async {
               final result = await Navigator.of(context).push(
                 MaterialPageRoute(
@@ -303,14 +296,14 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
               );
 
               if (result == true) {
-                // Recharger la config après modification
                 await _checkShootConfig();
                 if (mounted) {
+                  final l10n = AppLocalizations.of(context)!;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Préférences SHOOT mises à jour !'),
+                    SnackBar(
+                      content: Text(l10n.shootPreferencesUpdated),
                       backgroundColor: Colors.green,
-                      duration: Duration(seconds: 2),
+                      duration: const Duration(seconds: 2),
                     ),
                   );
                 }
@@ -319,12 +312,12 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
           ),
           IconButton(
             icon: const Icon(Icons.add_circle_outline),
-            tooltip: 'Créer une thématique',
+            tooltip: l10n.createTheme,
             onPressed: _navigateToAddTheme,
           ),
           IconButton(
             icon: const Icon(Icons.logout),
-            tooltip: 'Déconnexion',
+            tooltip: l10n.logout,
             onPressed: _handleLogout,
           ),
         ],
@@ -333,10 +326,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                // 🎯 BOUTON MODE SHOOT
                 _buildShootButton(),
-
-                // Séparateur
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
@@ -345,7 +335,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
-                          'OU CHOISIR UNE THÉMATIQUE',
+                          l10n.orChooseTheme,
                           style: TextStyle(
                             color: Colors.grey[600],
                             fontSize: 12,
@@ -358,8 +348,6 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                     ],
                   ),
                 ),
-
-                // Liste des thématiques
                 Expanded(
                   child: _themes.isEmpty
                       ? _buildEmptyState()
@@ -381,6 +369,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
   }
 
   Widget _buildShootButton() {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.all(16),
@@ -425,9 +414,9 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        ' MODE SHOOT',
-                        style: TextStyle(
+                      Text(
+                        l10n.shootMode,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -436,9 +425,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        _hasShootConfig
-                            ? '$_shootThemeName • $_shootMaxQuestions Q • $_shootDifficulty'
-                            : 'Quiz instantané !',
+                        l10n.shootSummary(_shootThemeName, _shootMaxQuestions, _shootDifficulty),
                         style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 13,
@@ -446,9 +433,9 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Tap pour démarrer immédiatement',
-                        style: TextStyle(
+                      Text(
+                        l10n.tapToStartImmediately,
+                        style: const TextStyle(
                           color: Colors.white60,
                           fontSize: 12,
                           fontStyle: FontStyle.italic,
@@ -471,21 +458,22 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.category_outlined, size: 80, color: Colors.grey),
           const SizedBox(height: 20),
-          const Text(
-            'Aucune thématique disponible',
-            style: TextStyle(fontSize: 18, color: Colors.grey),
-          ),
+          Text(
+            l10n.noThemesAvailable,
+            style: const TextStyle(fontSize: 16, color: Colors.grey),
+          ),  
           const SizedBox(height: 20),
           ElevatedButton.icon(
             onPressed: _navigateToAddTheme,
             icon: const Icon(Icons.add),
-            label: const Text('Créer une thématique'),
+            label: Text(l10n.createTheme),
           ),
         ],
       ),
@@ -493,6 +481,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
   }
 
   Widget _buildThemeCard(QuizTheme theme) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 4,
@@ -580,7 +569,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '${theme.questionCount} questions',
+                            l10n.questionsCount(theme.questionCount),
                             style: TextStyle(
                               fontSize: 13,
                               color: Colors.white.withOpacity(0.9),
@@ -603,13 +592,13 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                     }
                   },
                   itemBuilder: (context) => [
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'delete',
                       child: Row(
                         children: [
-                          Icon(Icons.delete, color: Colors.red, size: 20),
-                          SizedBox(width: 8),
-                          Text('Supprimer'),
+                          const Icon(Icons.delete, color: Colors.red, size: 20),
+                          const SizedBox(width: 8),
+                          Text(l10n.delete),
                         ],
                       ),
                     ),

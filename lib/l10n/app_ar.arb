@@ -1,54 +1,237 @@
 {
   "@@locale": "ar",
 
-  "welcomeTitle": "مرحبا!",
-  "welcomeSubtitle": "قم بتسجيل الدخول للمتابعة",
+  "welcomeTitle": "مرحبًا!",
+  "welcomeSubtitle": "سجّل الدخول للمتابعة",
   "email": "البريد الإلكتروني",
   "password": "كلمة المرور",
   "login": "تسجيل الدخول",
   "forgotPassword": "هل نسيت كلمة المرور؟",
   "or": "أو",
-  "continueWithGoogle": "المتابعة مع جوجل",
+  "continueWithGoogle": "المتابعة باستخدام Google",
   "noAccount": "ليس لديك حساب؟",
   "register": "إنشاء حساب",
 
   "createAccount": "إنشاء حساب",
-  "registerSubtitle": "أدخل معلوماتك",
-  "firstName": "الاسم الأول",
+  "registerSubtitle": "يرجى إدخال معلوماتك",
+  "firstName": "الاسم الشخصي",
   "lastName": "اسم العائلة",
   "phone": "رقم الهاتف",
   "age": "العمر",
   "confirmPassword": "تأكيد كلمة المرور",
   "alreadyHaveAccount": "لديك حساب بالفعل؟",
 
-  "errorEmailRequired": "الرجاء إدخال بريدك الإلكتروني",
+  "errorEmailRequired": "يرجى إدخال البريد الإلكتروني",
   "errorInvalidEmail": "البريد الإلكتروني غير صالح",
-  "errorPasswordRequired": "الرجاء إدخال كلمة المرور",
+  "errorPasswordRequired": "يرجى إدخال كلمة المرور",
   "errorPasswordLength": "يجب أن تحتوي كلمة المرور على 6 أحرف على الأقل",
-  "errorPasswordMatch": "كلمات المرور غير متطابقة",
-  "errorFirstNameRequired": "الرجاء إدخال اسمك الأول",
-  "errorLastNameRequired": "الرجاء إدخال اسم عائلتك",
-  "errorPhoneRequired": "الرجاء إدخال رقم هاتفك",
+  "errorPasswordMatch": "كلمتا المرور غير متطابقتين",
+  "errorFirstNameRequired": "يرجى إدخال الاسم الشخصي",
+  "errorLastNameRequired": "يرجى إدخال اسم العائلة",
+  "errorPhoneRequired": "يرجى إدخال رقم الهاتف",
   "errorInvalidPhone": "رقم الهاتف غير صالح",
-  "errorAgeRequired": "الرجاء إدخال عمرك",
-  "errorInvalidAge": "يجب أن يكون العمر بين 13 و 120 سنة",
+  "errorAgeRequired": "يرجى إدخال العمر",
+  "errorInvalidAge": "يجب أن يكون العمر بين 13 و120 سنة",
 
   "errorUserNotFound": "المستخدم غير موجود",
-  "errorWrongPassword": "كلمة المرور خاطئة",
+  "errorWrongPassword": "كلمة المرور غير صحيحة",
   "errorUserDisabled": "تم تعطيل هذا الحساب",
   "errorEmailInUse": "هذا البريد الإلكتروني مستخدم بالفعل",
-  "errorWeakPassword": "كلمة المرور ضعيفة جدا",
+  "errorWeakPassword": "كلمة المرور ضعيفة جدًا",
   "errorGeneric": "حدث خطأ. يرجى المحاولة مرة أخرى.",
-  "errorGoogleSignIn": "خطأ في تسجيل الدخول باستخدام جوجل",
+  "errorGoogleSignIn": "خطأ أثناء تسجيل الدخول باستخدام Google",
 
   "resetPasswordTitle": "إعادة تعيين كلمة المرور",
-  "resetPasswordEmailSent": "تم إرسال بريد إعادة التعيين",
+  "resetPasswordEmailSent": "تم إرسال رسالة إعادة تعيين كلمة المرور",
   "registrationSuccess": "تم التسجيل بنجاح!",
   "send": "إرسال",
   "cancel": "إلغاء",
   "logout": "تسجيل الخروج",
-  "logoutConfirmation": "هل تريد حقًا تسجيل الخروج؟",
-  "startQuiz": "ابدأ الاختبار",
+  "logoutConfirmation": "هل تريد تسجيل الخروج حقًا؟",
   "profile": "الملف الشخصي",
-  "years": "سنة"
+  "years": "سنة",
+
+  "chooseTheme": "اختر موضوعًا",
+  "configureShootMode": "إعداد وضع SHOOT",
+  "createTheme": "إنشاء موضوع",
+  "noThemesAvailable": "لا توجد مواضيع متاحة",
+  "questions": "أسئلة",
+  "delete": "حذف",
+  "deleteThemeTitle": "حذف الموضوع",
+  "deleteThemeMessage": "هل تريد حقًا حذف \"{themeName}\" وجميع أسئلته وعددها {count}؟",
+  "@deleteThemeMessage": {
+    "placeholders": {
+      "themeName": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "themeDeleted": "تم حذف الموضوع",
+  "deletionError": "خطأ أثناء الحذف",
+
+  "shootMode": "وضع SHOOT",
+  "instantQuiz": "اختبار فوري!",
+  "tapToStartImmediately": "اضغط للبدء فورًا",
+  "orChooseTheme": "أو اختر موضوعًا",
+  "noQuestionsAvailable": "لا توجد أسئلة متاحة",
+  "noQuestionsForTheme": "لا توجد أسئلة متاحة لموضوع {themeName}",
+  "@noQuestionsForTheme": {
+    "placeholders": {
+      "themeName": { "type": "String" }
+    }
+  },
+  "addQuestion": "إضافة سؤال",
+
+  "shootSettings": "إعدادات وضع SHOOT",
+  "shootExplanation": "يبدأ الاختبار فورًا",
+  "noQuestionsAsked": "لم يتم طرح أي سؤال",
+  "usesPreferences": "يستخدم تفضيلاتك أدناه",
+  "favoriteTheme": "الموضوع المفضل",
+  "usedAutomaticallyShoot": "سيُستخدم تلقائيًا في وضع SHOOT",
+  "numberOfQuestions": "عدد الأسئلة",
+  "approximateTime": "≈ {minutes} دقيقة",
+  "@approximateTime": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "difficulty": "الصعوبة",
+  "easy": "سهل",
+  "medium": "متوسط",
+  "hard": "صعب",
+  "savePreferences": "حفظ التفضيلات",
+  "saving": "جارٍ الحفظ...",
+  "shootPreferencesSaved": "تم حفظ تفضيلات SHOOT!",
+  "selectTheme": "يرجى اختيار موضوع",
+  "shootPreferencesUpdated": "تم تحديث تفضيلات SHOOT!",
+
+  "questionNumber": "السؤال {current} / {total}",
+  "@questionNumber": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "score": "النتيجة: {score} / {total}",
+  "@score": {
+    "placeholders": {
+      "score": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "congratulations": "تهانينا!",
+  "quizCompleted": "تم الانتهاء من الاختبار",
+  "restart": "إعادة البدء",
+  "trueButton": "صحيح",
+  "falseButton": "خطأ",
+
+  "addQuestionTitle": "إضافة سؤال",
+  "questionText": "السؤال",
+  "questionHint": "مثال: فرنسا تقع في أوروبا",
+  "questionRequired": "السؤال مطلوب",
+  "questionTooShort": "يجب أن يحتوي السؤال على 10 أحرف على الأقل",
+  "theme": "الموضوع",
+  "selectThemeHint": "يرجى اختيار موضوع",
+  "themeLocked": "الموضوع مقفل",
+  "difficultyLevel": "مستوى الصعوبة",
+  "correctAnswer": "الإجابة الصحيحة",
+  "imageOptional": "صورة (اختياري)",
+  "selectImage": "اختيار صورة",
+  "change": "تغيير",
+  "remove": "حذف",
+  "displayOrder": "ترتيب العرض",
+  "orderHint": "مثال: 1، 2، 3...",
+  "orderHelper": "اتركه فارغًا للإضافة في النهاية",
+  "orderMustBePositive": "يجب أن يكون الترتيب رقمًا موجبًا",
+  "addQuestionButton": "إضافة السؤال",
+  "adding": "جارٍ الإضافة...",
+  "questionAddedSuccess": "تمت إضافة السؤال بنجاح!",
+  "linkedToTheme": "سيتم ربط هذا السؤال تلقائيًا بالموضوع \"{themeName}\"",
+  "@linkedToTheme": {
+    "placeholders": {
+      "themeName": { "type": "String" }
+    }
+  },
+  "lockedTo": "السؤال مرتبط بالموضوع \"{themeName}\"",
+  "@lockedTo": {
+    "placeholders": {
+      "themeName": { "type": "String" }
+    }
+  },
+  "enrichQuiz": "أنشئ سؤالًا جديدًا لإثراء الاختبار",
+  "limitedQuestions": "متوفر فقط {current}/{max} سؤال",
+  "@limitedQuestions": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+
+  "shootTitle": "SHOOT - {themeName}",
+  "@shootTitle": {
+    "placeholders": {
+      "themeName": { "type": "String" }
+    }
+  },
+
+  "shootSummary": "{theme} • {count} س • {difficulty}",
+  "@shootSummary": {
+    "placeholders": {
+      "theme": { "type": "String" },
+      "count": { "type": "int" },
+      "difficulty": { "type": "String" }
+    }
+  },
+
+  "questionsCount": "{count} سؤال",
+  "@questionsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "createThemeTitle": "إنشاء موضوع",
+  "themeName": "اسم الموضوع",
+  "themeNameHint": "مثال: الجغرافيا، التاريخ، العلوم",
+  "nameRequired": "الاسم مطلوب",
+  "nameTooShort": "يجب أن يحتوي الاسم على 3 أحرف على الأقل",
+  "description": "الوصف",
+  "descriptionHint": "صف محتوى هذا الموضوع",
+  "descriptionRequired": "الوصف مطلوب",
+  "descriptionTooShort": "يجب أن يحتوي الوصف على 10 أحرف على الأقل",
+  "iconPath": "مسار الأيقونة (اختياري)",
+  "iconHint": "مثال: assets/icons/geography.png",
+  "iconHelper": "يجب أن تكون الأيقونة داخل مجلد assets",
+  "createThemeButton": "إنشاء الموضوع",
+  "creating": "جارٍ الإنشاء...",
+  "themeCreatedSuccess": "تم إنشاء الموضوع بنجاح!",
+  "addQuestionsLater": "يمكنك إضافة أسئلة إلى هذا الموضوع لاحقًا",
+  "organizeQuestions": "أنشئ موضوعًا جديدًا لتنظيم أسئلتك",
+
+  "manageSounds": "إدارة الأصوات",
+  "uploadSoundsInfo": "تحميل أصوات الفوز والخسارة للاختبار",
+  "victorySound": "صوت الفوز 🏆",
+  "victorySoundDesc": "يتم تشغيله عندما تكون النتيجة ≥ 50٪",
+  "defeatSound": "صوت الخسارة 😢",
+  "defeatSoundDesc": "يتم تشغيله عندما تكون النتيجة < 50٪",
+  "soundActive": "الصوت نشط ومتاح",
+  "uploadSound": "تحميل صوت",
+  "replaceSound": "استبدال الصوت",
+  "uploading": "جارٍ التحميل...",
+  "supportedFormats": "الصيغ المدعومة: MP3، WAV، M4A، OGG",
+  "victorySoundUploaded": "تم تحميل صوت الفوز بنجاح!",
+  "defeatSoundUploaded": "تم تحميل صوت الخسارة بنجاح!",
+  "uploadError": "خطأ أثناء التحميل: {error}",
+  "@uploadError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "myProfile": "ملفي الشخصي",
+  "refresh": "تحديث",
+  "profileRefreshed": "تم تحديث الملف الشخصي",
+  "personalInformation": "المعلومات الشخصية",
+  "memberSince": "عضو منذ",
+  "avatarUpdated": "تم تحديث الصورة الشخصية بنجاح!",
+  "imageNotAvailable": "الصورة غير متوفرة"
 }

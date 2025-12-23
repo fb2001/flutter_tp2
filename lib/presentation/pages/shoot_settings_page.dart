@@ -5,6 +5,7 @@ import '../../data/services/theme_service.dart';
 import '../../data/services/user_preferences_service.dart';
 import '../../data/services/analytics_service.dart';
 import '../themes/app_theme.dart';
+import 'package:tp2_flutter/l10n/app_localizations.dart';
 
 class ShootSettingsPage extends StatefulWidget {
   const ShootSettingsPage({super.key});
@@ -40,10 +41,7 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
     setState(() => _isLoading = true);
 
     try {
-      // Charger les thématiques
       final themes = await _themeService.getThemes();
-
-      // Charger les préférences actuelles
       final favoriteTheme = await _prefsService.getFavoriteTheme();
       final questionCount = await _prefsService.getShootMaxQuestions();
       final difficulty = await _prefsService.getShootDifficulty();
@@ -59,7 +57,7 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
         });
       }
     } catch (e) {
-      print(' Erreur chargement données: $e');
+      print('❌ Erreur chargement données: $e');
       if (mounted) {
         setState(() => _isLoading = false);
       }
@@ -67,10 +65,11 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
   }
 
   Future<void> _saveSettings() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_selectedThemeId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(' Veuillez sélectionner une thématique'),
+        SnackBar(
+          content: Text(l10n.selectTheme),
           backgroundColor: Colors.orange,
         ),
       );
@@ -80,35 +79,34 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
     setState(() => _isSaving = true);
 
     try {
-      // Sauvegarder le thème favori
       final success = await _prefsService.setFavoriteTheme(
         themeId: _selectedThemeId!,
         themeName: _selectedThemeName!,
       );
 
-      // Sauvegarder les autres paramètres
       await _prefsService.setShootMaxQuestions(_questionCount);
       await _prefsService.setShootDifficulty(_difficulty);
 
       if (success && mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(' Préférences SHOOT enregistrées !'),
+          SnackBar(
+            content: Text(l10n.shootPreferencesSaved),
             backgroundColor: Colors.green,
-            duration: Duration(seconds: 2),
+            duration: const Duration(seconds: 2),
           ),
         );
 
-        Navigator.of(context).pop(true); // Retour avec succès
+        Navigator.of(context).pop(true);
       } else {
         throw Exception('Échec de la sauvegarde');
       }
     } catch (e) {
-      print(' Erreur sauvegarde: $e');
+      print('❌ Erreur sauvegarde: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(' Erreur: $e'),
+            content: Text('❌ Erreur: $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -122,9 +120,10 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text(' Configuration Mode SHOOT'),
+        title: Text(l10n.shootSettings),
         elevation: 0,
       ),
       body: _isLoading
@@ -134,7 +133,6 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Explication du mode SHOOT
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
@@ -163,22 +161,22 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
                               ),
                             ),
                             const SizedBox(width: 16),
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    ' Mode SHOOT',
-                                    style: TextStyle(
+                                    l10n.shootMode,
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 22,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  SizedBox(height: 4),
+                                  const SizedBox(height: 4),
                                   Text(
-                                    'Quiz instantané !',
-                                    style: TextStyle(
+                                    l10n.instantQuiz,
+                                    style: const TextStyle(
                                       color: Colors.white70,
                                       fontSize: 14,
                                     ),
@@ -198,42 +196,42 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
                               color: Colors.white.withOpacity(0.2),
                             ),
                           ),
-                          child: const Column(
+                          child: Column(
                             children: [
                               Row(
                                 children: [
-                                  Icon(Icons.check_circle, color: Colors.white, size: 18),
-                                  SizedBox(width: 8),
+                                  const Icon(Icons.check_circle, color: Colors.white, size: 18),
+                                  const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      'Lance le quiz IMMÉDIATEMENT',
-                                      style: TextStyle(color: Colors.white, fontSize: 13),
+                                      l10n.shootExplanation,
+                                      style: const TextStyle(color: Colors.white, fontSize: 13),
                                     ),
                                   ),
                                 ],
                               ),
-                              SizedBox(height: 8),
+                              const SizedBox(height: 8),
                               Row(
                                 children: [
-                                  Icon(Icons.check_circle, color: Colors.white, size: 18),
-                                  SizedBox(width: 8),
+                                  const Icon(Icons.check_circle, color: Colors.white, size: 18),
+                                  const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      'AUCUNE question posée',
-                                      style: TextStyle(color: Colors.white, fontSize: 13),
+                                      l10n.noQuestionsAsked,
+                                      style: const TextStyle(color: Colors.white, fontSize: 13),
                                     ),
                                   ),
                                 ],
                               ),
-                              SizedBox(height: 8),
+                              const SizedBox(height: 8),
                               Row(
                                 children: [
-                                  Icon(Icons.check_circle, color: Colors.white, size: 18),
-                                  SizedBox(width: 8),
+                                  const Icon(Icons.check_circle, color: Colors.white, size: 18),
+                                  const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      'Utilise vos préférences ci-dessous',
-                                      style: TextStyle(color: Colors.white, fontSize: 13),
+                                      l10n.usesPreferences,
+                                      style: const TextStyle(color: Colors.white, fontSize: 13),
                                     ),
                                   ),
                                 ],
@@ -246,19 +244,18 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
                   ),
                   const SizedBox(height: 32),
 
-                  // 🎯 Thématique favorite
-                  const Text(
-                    'Thématique favorite',
-                    style: TextStyle(
+                  Text(
+                    l10n.favoriteTheme,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF2C3E50),
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Sera utilisée automatiquement en mode SHOOT',
-                    style: TextStyle(
+                  Text(
+                    l10n.usedAutomaticallyShoot,
+                    style: const TextStyle(
                       fontSize: 14,
                       color: Colors.grey,
                     ),
@@ -273,9 +270,9 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.orange[200]!),
                       ),
-                      child: const Text(
-                        ' Aucune thématique disponible. Créez-en une d\'abord.',
-                        style: TextStyle(color: Colors.orange),
+                      child: Text(
+                        l10n.noThemesAvailable,
+                        style: const TextStyle(color: Colors.orange),
                         textAlign: TextAlign.center,
                       ),
                     )
@@ -284,10 +281,9 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
 
                   const SizedBox(height: 32),
 
-                  //  Nombre de questions
-                  const Text(
-                    'Nombre de questions',
-                    style: TextStyle(
+                  Text(
+                    l10n.numberOfQuestions,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF2C3E50),
@@ -299,7 +295,7 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
                     children: [
                       Expanded(
                         child: Text(
-                          '$_questionCount questions',
+                          l10n.questionsCount(_questionCount),
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -308,7 +304,7 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
                         ),
                       ),
                       Text(
-                        '≈ ${(_questionCount * 30 ~/ 60)} min',
+                        l10n.approximateTime((_questionCount * 30 ~/ 60)),
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey[600],
@@ -330,10 +326,9 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
 
                   const SizedBox(height: 32),
 
-                  //  Difficulté
-                  const Text(
-                    'Difficulté',
-                    style: TextStyle(
+                  Text(
+                    l10n.difficulty,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF2C3E50),
@@ -341,15 +336,14 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
                   ),
                   const SizedBox(height: 16),
 
-                  _buildDifficultyOption(QuestionDifficulty.easy, 'Facile', '😊', Colors.green),
+                  _buildDifficultyOption(QuestionDifficulty.easy, l10n.easy, '😊', Colors.green),
                   const SizedBox(height: 12),
-                  _buildDifficultyOption(QuestionDifficulty.medium, 'Moyen', '😐', Colors.orange),
+                  _buildDifficultyOption(QuestionDifficulty.medium, l10n.medium, '😐', Colors.orange),
                   const SizedBox(height: 12),
-                  _buildDifficultyOption(QuestionDifficulty.hard, 'Difficile', '😤', Colors.red),
+                  _buildDifficultyOption(QuestionDifficulty.hard, l10n.hard, '😤', Colors.red),
 
                   const SizedBox(height: 40),
 
-                  //  Bouton de sauvegarde
                   SizedBox(
                     height: 54,
                     child: ElevatedButton.icon(
@@ -365,7 +359,7 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
                             )
                           : const Icon(Icons.save, size: 24),
                       label: Text(
-                        _isSaving ? 'Enregistrement...' : 'Enregistrer les préférences',
+                        _isSaving ? l10n.saving : l10n.savePreferences,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -388,6 +382,7 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
   }
 
   Widget _buildThemeCard(QuizTheme theme) {
+    final l10n = AppLocalizations.of(context)!;
     final isSelected = _selectedThemeId == theme.id;
 
     return Container(
@@ -444,7 +439,7 @@ class _ShootSettingsPageState extends State<ShootSettingsPage> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${theme.questionCount} questions',
+                        l10n.questionsCount(theme.questionCount),
                         style: TextStyle(
                           fontSize: 13,
                           color: Colors.grey[600],
